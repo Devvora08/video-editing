@@ -48,7 +48,7 @@ for ch in cfg['chapters']:
     lw, off = [], lead
     for a, b in segs:
         for x in WORDS:
-            if x['start'] >= a - 0.02 and x['end'] <= b + 0.05:
+            if x['start'] >= a - 0.02 and x['start'] <= b - 0.08:   # by start: Parakeet stretches last words past the cut
                 raw = x['text']; core = raw.rstrip('.,?!'); tail = raw[len(core):]
                 tx = FIXB[core] + tail if core in FIXB else raw
                 if tx.strip(): lw.append({'t': tx, 's': round(x['start'] - a + off, 3), 'e': round(min(x['end'], b) - a + off, 3)})

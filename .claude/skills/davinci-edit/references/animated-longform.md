@@ -108,3 +108,24 @@ sunset `#140814 #8a2a4a #ff6a3d #7a2ab8`.
 - Two heavy jobs at once (render + render) risk the 8 GB machine; snapshots while a render runs are OK.
 - A stopped background render leaves its node/Chrome children and the loop running: kill the render loop processes
   too, then remove the partial output folder.
+
+## Dr. Doom rig (the "Doom Transmissions" series)
+Series host character, built from the user's art (`characters/dr-doom/`, bible in `BIBLE.md`). Plan episodes in the
+"Doom Transmissions" tracker artifact (its db has the script beats with CENTER / CORNER / OFF staging per line).
+- Art: `animated/shared/doom/{body,head}.png`, cut by `shared/doom/build_rig.py` (head separated at the jaw so it can
+  tilt; pupils and mouth painted out and redrawn live; light background fringe peeled off). Re-run it only if the art changes.
+- Code: `animated/shared/doom.js`. A page that calls `DOOM(` gets everything from `mk.py` automatically: the art, doom.js,
+  and `window.DOOM_MOUTH`, a per-frame mouth envelope made from that chapter's `voice.wav` (`shared/doom/mouth.py`).
+- Use: after `const K = FW({...})`: `const D = DOOM(K, { duration: DUR, lids: 0.3 });` (0.3 = his deadpan resting look).
+  Everything is a pure function of time, so snapshots and renders seek correctly.
+  - `D.place('center'|'corner'|'corner-left'|'off'|'off-left', at, d)`: smooth power3.inOut move.
+  - `D.look(at, 'camera'|'left'|'right'|'up'|'down'|'down-left'|..., d)`: in CORNER make him look `left` at the infographic.
+  - `D.lids(at, 0..1)`, `D.blink(at)` (auto-blinks already run), `D.tilt(at, deg)`, `D.nod(at)`, `D.shake(at)`, `D.sigh(at)`,
+    `D.spark(at)` (time engine burst + jolt; pair with a glitch SFX), `D.mute(a, b)` (mouth shut over non-Doom audio).
+  - Always on: mouth from the voice (4 shapes, teeth and tongue), talk-driven head motion, breathing, smoke from the
+    gadget, ember flicker, small ambient sparks.
+- Layout: CENTER Doom fills x 713 to 1207, y 175 to 935: put things around him at x < 640 or x > 1290. CORNER Doom
+  fills x 1665 to 1880, y 606 to 935: keep infographics left of x 1620 or above y 590 there. Feet stop at 935, above the
+  subtitles. During chapter title cards place him `off`.
+- Test scene: `edited_videos/_doom_rig_test/_work/build/ch1/page.html` (20 s; center talk, corner explain, back to centre
+  with cards, sigh, shake). Rendered at 1080p in 1 min 9 s.
