@@ -18,8 +18,8 @@ Resolve is not needed for this; it is all HyperFrames + FFmpeg.
 - **Plain white one-line subtitles** at the bottom (40 px, soft shadow, no highlights). Keep y > 950 clear.
 - **Chapter title card**: thin white outline box that draws in from its sides, light Geist 300 text, a mono
   "CHAPTER 0N" kicker above (his reference: `edited_videos/first_week/N8N Automation Title Card.png`).
-- **Top navbar**: one pill per chapter, each with its own progress line filling through its chapter, a ✓ when done,
-  active pill lit. Hidden during the opening, slides in at its end.
+- **No chapter navbar** (creator's call, 2026-11-24): videos must feel seamless; chapters are production structure
+  only. `lib.js` keeps the navbar off unless a page passes `navbar: true` (only for re-rendering old videos).
 - **Dark gradient per chapter**, a different palette each (bg, glow, two drifting blobs), dark enough that every
   element reads clearly. Palette may shift inside a chapter at a new idea.
 - Smooth motion only: soft ease-outs (power3.out, 0.55 s+), no bounce/elastic/back eases, transforms only.
@@ -64,7 +64,7 @@ export PYTHONUTF8=1 TEMP=/d/devtools/tmp TMP=/d/devtools/tmp
 - `shared/lib.css`: tokens, background layers, navbar, title card, subtitles, cards/pills/tiles/windows/avatar.
 - `shared/lib.js`: `FW(cfg)` returns `tl` and helpers: `IN`, `INS` (stagger), `OUT`, `WIPE`, `DRAW` (stroke draw-on),
   `COUNT`, `TYPE`, `PULSE`, `FLOAT`, `BG(at, [bg, glow, blob1, blob2])`, `NAVIN`, `TITLE(id, at, out)`, `SUBS`, `done`.
-  `cfg = {id, chapter, duration: DUR, palette, doneAt}`; chapter 0 hides the nav until `NAVIN`.
+  `cfg = {id, chapter, duration: DUR, palette, doneAt}`. Navbar off by default (`navbar: true` brings it back); `NAVIN`/`NAVOUT` do nothing without it.
 - `plan.py`, `mk.py`, `render.sh`, `assemble.py`: see their headers.
 - `examples/first-week/ch0..6/`: the approved pages, the scene library. Reuse and adapt:
 
@@ -109,23 +109,147 @@ sunset `#140814 #8a2a4a #ff6a3d #7a2ab8`.
 - A stopped background render leaves its node/Chrome children and the loop running: kill the render loop processes
   too, then remove the partial output folder.
 
-## Dr. Doom rig (the "Doom Transmissions" series)
-Series host character, built from the user's art (`characters/dr-doom/`, bible in `BIBLE.md`). Plan episodes in the
-"Doom Transmissions" tracker artifact (its db has the script beats with CENTER / CORNER / OFF staging per line).
-- Art: `animated/shared/doom/{body,head}.png`, cut by `shared/doom/build_rig.py` (head separated at the jaw so it can
-  tilt; pupils and mouth painted out and redrawn live; light background fringe peeled off). Re-run it only if the art changes.
-- Code: `animated/shared/doom.js`. A page that calls `DOOM(` gets everything from `mk.py` automatically: the art, doom.js,
-  and `window.DOOM_MOUTH`, a per-frame mouth envelope made from that chapter's `voice.wav` (`shared/doom/mouth.py`).
-- Use: after `const K = FW({...})`: `const D = DOOM(K, { duration: DUR, lids: 0.3 });` (0.3 = his deadpan resting look).
-  Everything is a pure function of time, so snapshots and renders seek correctly.
-  - `D.place('center'|'corner'|'corner-left'|'off'|'off-left', at, d)`: smooth power3.inOut move.
-  - `D.look(at, 'camera'|'left'|'right'|'up'|'down'|'down-left'|..., d)`: in CORNER make him look `left` at the infographic.
-  - `D.lids(at, 0..1)`, `D.blink(at)` (auto-blinks already run), `D.tilt(at, deg)`, `D.nod(at)`, `D.shake(at)`, `D.sigh(at)`,
-    `D.spark(at)` (time engine burst + jolt; pair with a glitch SFX), `D.mute(a, b)` (mouth shut over non-Doom audio).
-  - Always on: mouth from the voice (4 shapes, teeth and tongue), talk-driven head motion, breathing, smoke from the
-    gadget, ember flicker, small ambient sparks.
-- Layout: CENTER Doom fills x 713 to 1207, y 175 to 935: put things around him at x < 640 or x > 1290. CORNER Doom
-  fills x 1665 to 1880, y 606 to 935: keep infographics left of x 1620 or above y 590 there. Feet stop at 935, above the
-  subtitles. During chapter title cards place him `off`.
-- Test scene: `edited_videos/_doom_rig_test/_work/build/ch1/page.html` (20 s; center talk, corner explain, back to centre
-  with cards, sigh, shake). Rendered at 1080p in 1 min 9 s.
+## Dr. Zeroday rig + episode pipeline (the "Zeroday Transmissions" series)
+Series host (renamed from "Dr. Doom" on 2026-11-24: Marvel owns that name, and the first art was too close to Rick and
+Morty). Art and bible: `characters/dr-zeroday/` (`cutout.png` is the rig source). Episodes are planned in the
+"Zeroday Transmissions" tracker artifact (script beats with CENTER / CORNER / OFF staging). Code keeps its `DOOM` names.
+Fully automated per episode: the creator approves the script, Claude does voice, animation, render and QC.
+
+**Creator rules for this series:** voice at natural speed (never sped up; 13+ min is fine); chapter title cards yes,
+spoken chapter headings no, chapter navbar no; seamless joins between chapters; no invented numbers on screen.
+
+### Pipeline (paths from the repo root; V = edited_videos/<episode>)
+1. Pull the episode from the tracker db into `$V/_work/build/script_final.json` ({chapters:[{title, beats:[{stage,line,visual}]}]}).
+   Resolve every `[CHECK]` with a sourced fact or cut it; drop any spoken "Chapter N:" beats.
+2. `python $A/zeroday_voice.py $V --dry-run` (credits), then without it: ElevenLabs v3, voice `fCmqN9EEOTqbAwGQjcWH`, chunks
+   cached by text hash, chapters 1.2 s apart, transmission treatment -> `media/audio/voice-clean.wav` + `build/voice_segs.json`.
+   Pronunciations (Zero-day, G P T four, M M L U, S W E bench, L M Arena) and a few v3 tags live in the script's SAY/TAGS.
+3. 16 kHz copy, `transcribe.py` -> `transcripts/raw.json`; `python $A/align_script.py $V` (script spelling, Parakeet timing).
+4. `build/plan.json` (voice-clean, aligned.json transcript, one seg per chapter from voice_segs, title_lead 2.8), then
+   `plan.py`, then `python $A/beats.py $V` -> `chN/beats.json` (beat start/end + every word's start).
+5. `music.py --mood calm --seed 11`; copy `$A/zeroday/theme.{css,js}` into `build/`.
+6. One `chN/page.html` per chapter (see `edited_videos/ep01_smartest_ai/_work/build/ch*/page.html` as the scene library):
+   `FW` with the PREVIOUS chapter's palette, `DOOM(K, {duration: DUR, at, t0: G0})`, `ZK(K, D, BEATS, {palette, from, g0: G0, title, n, last})`,
+   one `Z.scene(a, b)` per beat group, times via `Z.w(beat, word)`, `Z.stageAll()` for CENTER/CORNER/OFF moves.
+   `const SFX = [[beat, "w7+0.1", "file.mp3", vol], ...]` in the page puts sounds on exact words (mk.py reads it).
+7. mk.py, lint, snapshot every beat at ~85 % of its length, fix, render.sh, assemble.py, QC.
+
+### Kit pieces
+- `shared/doom.js` + `shared/doom/{body,head}.png` (from `build_rig.py`, measured on `characters/dr-zeroday/cutout.png`):
+  mouth from the voice (4 shapes), blinks, half-lid default, pupils `look()`, `lids()`, `tilt/nod/shake/sigh`, `spark()` (cube),
+  `glitch()` (red visor flash + warning), `place('center'|'corner'|'corner-left'|'off'|'off-left')`. Idle runs on global
+  time (`t0: G0`) so chapter joins don't jump. CENTER fills x ~780-1140 (put things at x < 720 or x > 1200); CORNER fills
+  x ~1690-1855, y ~600-935. Feet at y 935, above the subtitles.
+- **Body + hands (2026-11-25)**: layers `armC` (cube forearm), `armG` + `handG` (the extra "glitch hand"), `cuff` (drawn over
+  both so they vanish into the sleeve), `legL/legR`. His right sleeve is EMPTY on purpose. Gestures, all `(at, ...)` in
+  chapter seconds, time them to `Z.w(beat, word)`:
+  `point(at, 'screen'|'up'|'down'|'right'|'camera'|deg, hold)`, `present(at, hold)` (cube out + open palm),
+  `count(at, [t1, t2, t3])` (fingers 1-2-3 on list items), `thumbsUp/thumbsDown(at, hold)`, `wave(at, dur)`, `shrug(at)`,
+  `raiseCube(at)`, `shakeCube(at)`, `wrong(at)` (gag: glitch hand points the wrong way, gets stared down, snaps back),
+  `flick(at)` (RGB glitch on that hand), `lean(at, deg)`, `hop(at)`, `walk(spot, at, d)` (place + step cycle),
+  raw `arm(at, 'G'|'C', deg)` / `pose(at, 'rest|fist|point|thumb|palm|one|two|three')`.
+  Automatic: beat gestures on stressed words while he talks (`opt.auto: false` to disable), weight-shift sway, and every
+  ~25-40 s the glitch hand drums/waves/glitches on its own (`opt.gags: false`). Explicit gestures always win.
+  Use 2-4 explicit gestures per beat where he's on screen (point at the screen when it changes, count lists, shrug on
+  punchlines); the automatic layer fills the rest. Test page: `edited_videos/_gesture_test`.
+- `zeroday/theme.css` + `theme.js` (`ZK`): cartoon cards, chips, sticker text, stamps, hand-drawn arrows, ~60 drawn icons
+  (robots, money bag, server, charts, gauges, cake, clapper, dice, scale...), soft ease-out motions, the chapter title card
+  (he waits in the corner), palette fades from the previous chapter and blob drift on global time for seamless joins.
+- `mk.py` extras: `build/theme.js`, `chN/beats.json` (as `BEATS`), `G0`, beat/word-relative SFX. `lib.js` navbar is off by default.
+- If the art ever changes: re-measure HEAD/JAW/PUPILS/MOUTH_BOX in `build_rig.py` and the RIG block in `doom.js`, rebuild, test
+  with `edited_videos/_doom_rig_test`.
+
+### Set style (from Ep 2, the creator's `ref.png`)
+Every shot is a full illustrated set, flat-vector explainer style, never the dark-gradient sticker look:
+- Home set: `zeroday/lab.js` (`LAB(K, {duration, g0})`, copy to `build/lab.js`; mk.py loads it). Create it before `DOOM`.
+  `L.screen` = the holo-screen div (690x440 local coords) -> `Z.scene(a, b, {parent: L.screen})`; `L.on/off(at)`,
+  `L.glitch(at)`, `L.dim(at, to)`, `L.hide/show(at)`.
+- Zeroday: `DOOM(K, {at: 'presenter', spots: {presenter: {x: 290, scale: .98}}, t0: G0})`; ZK with
+  `cornerSpot: 'presenter', restSpot: 'presenter', titleBox: [175, 175, 690, 440, 58]` (chapter titles on the screen,
+  turn it on with `L.on(0.05); L.off(BEATS[0].s - .2)`).
+- Info cards like the reference: `Z.info(at, until, {icon, label, value, c})` (white, top-left, icon + label + big value).
+- Prototype: `edited_videos/_lab_test` (Ep 1's Treadmill opening rebuilt in the lab).
+- Cut-away sets: `zeroday/sets.js` (`SETS(K, {duration, g0})`, copy to `build/sets.js`; mk.py loads it).
+  `ST.cut(Z, a, b, 'office'|'servers'|'street'|'stage'|'home', (s, R) => {...})` builds a full-frame set for beats a..b,
+  with regions `R` (office `R.board`, stage `R.screen`, home `R.laptop`, street `R.signs`, servers `R.floor`).
+  People: `ST.people(s, [{x, y (feet), s, seed, pose: stand|point|cheer|phone|shrug|wave|type, mood: neutral|smile|frown|shock|grin,
+  hairStyle: short|long|bun|bald|cap, prop: phone|monocle|glasses|suit, top, pants, skin, hair}])` -> selectors to animate.
+  Zeroday fades out during cut-aways: ZK `offMode: 'fade'` and stage 'off' beats (or `Z.stageAll({i: 'off'})`).
+  Prototype: `edited_videos/_sets_test` (street, lab screen, servers, office, stage). Add new sets to SETSDEF as episodes need them.
+
+### Episode rules from Ep 2 (creator, 2026-11-25)
+- **No background music.** `plan.json` gets `"music": null`; assemble.py then only levels voice + SFX to -14 LUFS. Skip music.py.
+- **Previously-on segment, every episode from #2:** 20-30 s in the middle (at a chapter boundary). Zeroday breaks the fourth
+  wall, plays a clip from the previous episode's final MP4 on the lab holo-screen, and recaps it extremely sarcastically, telling
+  viewers to watch it. Script beats are marked `RECAP CLIP:` in their visual. Build: cut the clip (muted, or ducked under his
+  voice) from `edited_videos/<prev>/<prev>-v1.mp4`, show it inside `L.screen` (check HyperFrames renders a `<video>` clip there;
+  if not, pre-extract frames with ffmpeg and flip through them), CORNER/presenter staging, a "PREVIOUSLY..." info card.
+
+### Explainer flow (from Ep 3; studied from the creator's `recording_1.mp4` / `recording_2.mp4`, 2026-11-25)
+Two clips from the reference genre (36 s and 43 s). Measured: R1 moves through 6 environments, R2 through 8, i.e. a new
+place every **5-7 s**, yet there are only 2-3 hard cuts per clip. The rest is continuous camera motion and objects that turn
+into the next scene. Nothing goes back to a place it already left. Rules that follow:
+1. **Forward only.** Each beat lands in a NEW environment; never return to one already used in the chapter. The lab is the
+   exception and is used sparingly: cold open, the previously-on recap, the sign-off, and at most one short check-in per
+   chapter. Everything else happens in a chain of fresh sets. Budget ~20-30 distinct environments per 12-min episode.
+2. **Camera never sits still.** Every shot has a slow push-in or pull-back (about 4-10 % scale over the shot) or a slow pan;
+   layered sets get parallax (background moves less than foreground). Big reframes: wide -> close on a detail, or close ->
+   pull back to reveal the room (the E=mc2 board pulls back to show the classroom and the person at it).
+3. **Object-led transitions, not fades.** Pick one per change, in roughly this order of use:
+   - *zoom-through*: push into an object (a tablet, a screen, a dot, a label) until it fills the frame; it becomes the next scene.
+   - *grow-to-card*: a small label chip grows into a full-screen title card, which then wipes away.
+   - *element-to-scene*: an element bursts/fills the frame (flame, light, swirl) and the next scene is behind it.
+   - *whip/streak wipe*: a fast horizontal wipe with white speed streaks (hard cut hidden in motion).
+   - *carry-over*: an element from this scene reappears in the next (the inflation diagram turns up on a classroom board).
+   Plain cuts only on a strong sentence break; never a cross-dissolve between environments.
+4. **Dense, vibrant, layered sets** (creator, 2026-11-25: "visually stunning", "much much more details", "more vibrant").
+   Finish of the reference: NO outlines on set pieces; every shape = base colour + one darker band + a soft white
+   highlight streak; gradients on walls, floors and skies; real light (sun shafts with dust motes, lamp and screen
+   glows, soft contact shadows under furniture); saturated, harmonious palettes; a vignette. The `rich worlds v2` kit in
+   `zeroday/sets.js` (B() gradients, blk, hi, glow, shadow, beam, motes, booksV, plantV, globe, orrery, jar, mug, clockW,
+   frameArt, corkBoard, mapPoster, monitorW, deskW, lampDesk, bunting, stringLights, planet, vignette) is the standard;
+   new sets are built from it at that density (aim 150+ shapes per set, framed so props read large). Three depth layers in every set: background (wall/sky with windows, shelves, posters),
+   midground (people, desks, boards, machines), foreground (a desk edge, a big hand, a person's shoulder cropped by the frame).
+   Lots of small props (books, plants, sticky notes, charts on the wall, lamps). Saturated flat colours with ONE soft
+   two-tone shadow per shape; little or no outline on set pieces. Each environment gets its own dominant hue so consecutive
+   scenes never share a palette.
+5. **Abstract diagram stages** for pure concepts: one flat saturated colour (mint green, pale cyan, deep violet, navy) with a
+   few lighter blob/cloud shapes drifting behind, and ONE big centred diagram. Diagrams draw on (stroke animation), then the
+   layout re-flows smoothly (elements shrink and slide up to make room for the next) instead of clearing the screen.
+6. **Characters act, not stand.** People point, hold things up (tablets, books, notebooks), write, react; a giant foreground
+   hand entering frame to hold the key object is a staple. Zeroday does the same: he can appear INSIDE cut-away sets as a
+   big foreground presenter (waist-up, cropped by the frame bottom) using the arm/hand gestures, not only in his lab.
+7. **Light text.** Minimal words on screen. Small white chips with an icon and two lines (role / name) tag people; the
+   top-left info card for dates/key facts; titles type on letter by letter with the letter-spacing tightening as it lands.
+   Bold dark uppercase on light stages, white on dark.
+8. **Always something alive.** Twinkling stars, rotating galaxies, drifting blobs, blinking screens, idle people: no frame is
+   ever frozen, but motion is smooth (no bounce), and only one thing at a time asks for attention.
+- **Flow kit (from Ep 3)**: `zeroday/flow.js` (`FLOW(K, Z, {duration, g0, sets: ST})`, copy to `build/flow.js`; mk.py
+  loads it). Create it after LAB / SETS / DOOM / ZK; call `F.done()` before `Z.done()`. A chapter becomes a chain of
+  shots: `F.shot(t0, t1, {world | set | stage, cam, in, ...}, sh => {...})`, building into `sh.back / sh.s / sh.front`
+  (ZK groups; elements start hidden, reveal them with Z.pop/rise or pass `show: true`).
+  `world: true` = the lab (camera moves lab, holo-screen and Zeroday). `in: 'zoom'` with `into: [x, y, w, h]` flies
+  through an object (the holo-screen is [175, 175, 690, 440]); `'reveal'` with `from` starts close and pulls back;
+  `'wipe'` = whip pan + speed streaks; `'burst'` with `at`, `c` = colour bloom; `'cut'`. `sh.cam(at, [s, x, y], d, ease)`
+  reframes mid-shot. `F.type(group, text, {cx, cy, fs, c}, at)` types titles on with closing letter-spacing.
+  Rich sets (vibrant, darker-shade outlines, 3 layers): `classroom` (R.board), `sciencelab`, `newsroom` (R.wall),
+  `rooftop`, `cafe` (R.counter), `boardroom` (R.screen), `space`, `factory` (R.belt), plus the older office / servers /
+  street / stage / home. Zeroday as a big foreground presenter inside a set: spot `fg: {x: -560, y: 400, scale: 1.9}`.
+  People feet ~y 790-840 so foreground desks/counters overlap them. Demo: `edited_videos/_flow_test`.
+  Keep adding sets as episodes need them; never reuse one inside the same chapter.
+
+### Moods, emotion tags and keep-clear labels (2026-11-25)
+- **Moods**: `D.mood(at, 'angry'|'laugh'|'smile'|'sad'|'excited'|'nervous'|'fluster'|'smug'|'surprised'|'deadpan'|'serious'|'neutral', hold)`
+  drives the face (live brows, wide or happy-closed eyes, smile/frown mouth, blush, anger steam), the visor (flame, HA,
+  tear, sparkle, heart, ?! icons), the cube (dims when sad, sparks when angry) and the body/hands (fist, knee-slap laugh
+  bounce, slump, raise cube + thumbs up, Kevin waves when flustered). Moods hold until the next one or `hold` seconds.
+- **From the script**: lines carry ElevenLabs v3 tags (`[angry] They knew.`). zeroday_voice.py passes them to the voice
+  and strips them from subtitles/alignment; beats.py times each tag to the word after it (`chN/moods.json`); mk.py injects
+  `window.DOOM_MOODS`; the rig maps tags to moods (`D.tag`). So a tagged script animates its own emotions; add `D.mood`
+  by hand only for silent reactions.
+- **Keep-clear labels**: name tags, chips and pointers go through `Z.callout(group, subjectSel, html, {side, arrow})`,
+  which places them beside the subject (first free side, inside the frame, above the subtitle band, off every other
+  live subject and label); arrows stop short of the subject. `ST.people` register themselves as subjects; mark any
+  other key object with `Z.subject(sel)`. `Z.info` cards move to the top-right automatically when a subject sits under
+  the top-left slot. Gate every build with `python qc_overlap.py edited_videos/<video> <chapters>` (seeks the page every
+  0.25 s; lists any label/card/chip covering a subject or Zeroday's face); fix until it prints "no overlaps".

@@ -19,12 +19,16 @@ T = dur(joined)
 key = os.path.join(tmp, 'voice-key.wav')
 ins = sum([['-i', os.path.join(B, f'ch{c["n"]}', 'voice.wav')] for c in CH], [])
 run('ffmpeg', '-v', 'error', '-y', *ins, '-filter_complex', ''.join(f'[{i}:a]' for i in range(len(CH))) + f'concat=n={len(CH)}:v=0:a=1[o]', '-map', '[o]', '-ar', '48000', key)
-music = os.path.join(V, cfg['music']); out = os.path.join(V, f'{name}-{tag}.mp4')
-fc = (f'[1:a]atrim=0:{T:.3f},asetpts=PTS-STARTPTS,volume=-10dB,equalizer=f=2600:t=q:w=1.2:g=-5[m];'
+out = os.path.join(V, f'{name}-{tag}.mp4')
+if not cfg.get('music'):   # "music": null in plan.json = no bed (Zeroday Transmissions from Ep 2: voice + SFX only)
+    run('ffmpeg', '-v', 'error', '-y', '-i', joined, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-map', '0:v', '-map', '0:a', '-c:v', 'copy',
+        '-c:a', 'aac', '-b:a', '320k', '-ar', '48000', '-movflags', '+faststart', out)
+music = os.path.join(V, cfg['music']) if cfg.get('music') else None
+if music: fc = (f'[1:a]atrim=0:{T:.3f},asetpts=PTS-STARTPTS,volume=-10dB,equalizer=f=2600:t=q:w=1.2:g=-5[m];'
       f'[m][2:a]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[d];'
       f'[d]afade=t=in:d=2,afade=t=out:st={T - 3:.3f}:d=3[bed];'
       f'[0:a][bed]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[a]')
-run('ffmpeg', '-v', 'error', '-y', '-i', joined, '-i', music, '-i', key, '-filter_complex', fc,
+if music: run('ffmpeg', '-v', 'error', '-y', '-i', joined, '-i', music, '-i', key, '-filter_complex', fc,
     '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '320k', '-ar', '48000', '-movflags', '+faststart', out)
 ex = os.path.join(V, 'extras'); os.makedirs(ex, exist_ok=True)
 def mmss(t): return '%d:%02d' % (t // 60, t % 60)

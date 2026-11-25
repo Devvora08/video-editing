@@ -7,8 +7,11 @@ window.FW = function (cfg) {
   // background layers + navbar markup
   const stage = $('#stage');
   stage.insertAdjacentHTML('afterbegin', '<div id="bg"></div><div id="glow"></div><div class="blob" id="b1"></div><div class="blob" id="b2"></div><div id="grain"></div><div id="vig"></div>');
-  const names = cfg.nav || window.NAV || [];   // chapter pill labels (chapters 1..N), injected by mk.py from plan.json
-  stage.insertAdjacentHTML('beforeend', '<div id="nav">' + names.map((n, i) =>
+  // The chapter navbar is OFF by default since 2026-11-24 (the creator wants seamless videos; chapters are only
+  // production structure). Pass navbar: true in cfg only to re-render an old video that had it.
+  const NAVBAR = cfg.navbar === true;
+  const names = NAVBAR ? (cfg.nav || window.NAV || []) : [];   // chapter pill labels (chapters 1..N), injected by mk.py
+  stage.insertAdjacentHTML('beforeend', (NAVBAR ? '<div id="nav">' : '<div id="nav" style="display:none">') + names.map((n, i) =>
     `<div class="p" id="np${i + 1}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span>${n}</span><span class="ck">✓</span><div class="tr"><div class="fl"></div></div></div>`).join('') + '</div><div id="sub"></div>');
 
   // motion (no bounce / overshoot anywhere: soft ease-outs, transforms only)
@@ -34,15 +37,15 @@ window.FW = function (cfg) {
   tl.fromTo('#b2', { x: 0, y: 0 }, { x: -260, y: -150, duration: cfg.duration, ease: 'sine.inOut' }, 0);
 
   // navbar state: chapters before this one are done, this one fills over the page
-  const ch = cfg.chapter; // 0 = opening (nav hidden until cfg.navAt)
+  const ch = NAVBAR ? cfg.chapter : -1; // 0 = opening (nav hidden until cfg.navAt); -1 = no navbar
   for (let i = 1; i < ch; i++) { gsap.set(`#np${i}`, { className: 'p done' }); gsap.set(`#np${i} .ck`, { scale: 1 }); gsap.set(`#np${i} .fl`, { scaleX: 1 }); }
   if (ch >= 1) { gsap.set(`#np${ch}`, { className: 'p on' });
     tl.fromTo(`#np${ch} .fl`, { scaleX: 0 }, { scaleX: 1, duration: cfg.duration - 0.6, ease: 'none' }, 0.3);
     tl.fromTo(`#np${ch}`, { boxShadow: '0 0 0 0 rgba(10,240,240,0)' }, { boxShadow: '0 0 26px 0 rgba(10,240,240,.35)', duration: 0.6, ease: E }, 0.2);
     if (cfg.doneAt) { tl.to(`#np${ch} .ck`, { scale: 1, duration: 0.45, ease: E }, cfg.doneAt); } }
   if (ch === 0) gsap.set('#nav', { opacity: 0, y: -30 });
-  K.NAVIN = at => tl.to('#nav', { opacity: 1, y: 0, duration: 0.8, ease: E }, at);
-  K.NAVOUT = at => tl.to('#nav', { opacity: 0, y: -20, duration: 0.5, ease: 'power2.inOut' }, at);
+  K.NAVIN = at => { if (NAVBAR) tl.to('#nav', { opacity: 1, y: 0, duration: 0.8, ease: E }, at); };
+  K.NAVOUT = at => { if (NAVBAR) tl.to('#nav', { opacity: 0, y: -20, duration: 0.5, ease: 'power2.inOut' }, at); };
 
   // chapter title card: kicker, then the box draws in from its sides, text rises; leaves by retracting
   K.TITLE = (id, at, out) => { const s = '#' + id;

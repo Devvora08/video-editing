@@ -1,6 +1,6 @@
 ---
 name: davinci-edit
-description: Edit a long-form 16:9 YouTube video (about 5 to 25 min) end to end in DaVinci Resolve via the davinci-resolve MCP. Analyses 20 to 60+ min of raw footage, writes a storyboard, assembles the cut in Resolve, adds B-roll, punch-ins, colour, cleaned voice, a ducked music bed, SFX and subtitles, then renders and QCs. Animated scenes, overlays and fully animated sections are built with HyperFrames (shorts-edit tools and look) and placed on the timeline. Also makes fully animated long videos from a voiceover alone (chapter title cards, navbar progress, per-chapter dark gradients, realistic X/LinkedIn/Reddit/Facebook/YouTube/n8n UIs, plain white subtitles) with a proven HyperFrames kit, no Resolve needed. Use whenever the user says "edit this in Resolve", "DaVinci", "long video", "10 minute video", "turn this footage into a video", "rough cut", "assemble the timeline", "grade this", "render from Resolve", "animate my voiceover", "animated long video", "make a video from my audio", "build the video from this recording", or drops raw footage longer than a Short, even without naming Resolve. Vertical Shorts under 3 min use shorts-edit.
+description: Edit a long-form 16:9 YouTube video (about 5 to 25 min) end to end in DaVinci Resolve via the davinci-resolve MCP. Analyses 20 to 60+ min of raw footage, writes a storyboard, assembles the cut in Resolve, adds B-roll, punch-ins, colour, cleaned voice, a ducked music bed, SFX and subtitles, then renders and QCs. Animated scenes, overlays and fully animated sections are built with HyperFrames (shorts-edit tools and look) and placed on the timeline. Also makes fully animated long videos from a voiceover alone (chapter title cards, per-chapter dark gradients, realistic X/LinkedIn/Reddit/Facebook/YouTube/n8n UIs, plain white subtitles) with a proven HyperFrames kit, no Resolve needed. Use whenever the user says "edit this in Resolve", "DaVinci", "long video", "10 minute video", "turn this footage into a video", "rough cut", "assemble the timeline", "grade this", "render from Resolve", "animate my voiceover", "animated long video", "make a video from my audio", "build the video from this recording", or drops raw footage longer than a Short, even without naming Resolve. Vertical Shorts under 3 min use shorts-edit.
 ---
 
 # DaVinci long-form editor
@@ -189,7 +189,7 @@ voice and render it. In short:
 - each insert's sounds come from its own build (the shorts-edit SFX table and volumes: every animated element gets a
   subtle sound) and are exported as part of the insert, or mixed into the SFX stem.
 - A **fully animated video** (voiceover only): follow `references/animated-longform.md` (kit in `animated/`), not
-  Resolve. Its look (dark per-chapter gradients, DM Sans/Geist, outline-box title cards, navbar) is the approved
+  Resolve. Its look (dark per-chapter gradients, DM Sans/Geist, outline-box title cards; no chapter navbar since 2026-11-24) is the approved
   long-form look; use it for inserts in footage-based videos too unless the creator asks otherwise. For pieces under
   3 minutes, `shorts-edit` alone is simpler: say so.
 
