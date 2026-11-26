@@ -184,6 +184,11 @@ Every shot is a full illustrated set, flat-vector explainer style, never the dar
   viewers to watch it. Script beats are marked `RECAP CLIP:` in their visual. Build: cut the clip (muted, or ducked under his
   voice) from `edited_videos/<prev>/<prev>-v1.mp4`, show it inside `L.screen` (check HyperFrames renders a `<video>` clip there;
   if not, pre-extract frames with ffmpeg and flip through them), CORNER/presenter staging, a "PREVIOUSLY..." info card.
+- **Subscribe roast, every episode from #3 (creator, 2026-11-26):** the script always has bits of Zeroday sarcastically
+  calling out viewers who watch but never comment or subscribe, roasting them and urging them to do it. Place it in the
+  first 3 minutes or the last 2 minutes (never the middle). Fresh jokes every episode, in his voice and tied to the topic,
+  never the same line twice. Script beats are marked `SUBSCRIBE ROAST:` in their visual. Build: lab or presenter staging,
+  visual gags allowed (a giant subscribe button he glares at, a comment counter stuck at 0).
 
 ### Explainer flow (from Ep 3; studied from the creator's `recording_1.mp4` / `recording_2.mp4`, 2026-11-25)
 Two clips from the reference genre (36 s and 43 s). Measured: R1 moves through 6 environments, R2 through 8, i.e. a new
