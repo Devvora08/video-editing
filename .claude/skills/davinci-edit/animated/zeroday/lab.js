@@ -6,6 +6,9 @@
  *   L.glitch(at)        -> the whole lab glitches for a beat (slice jitter + colour bands)
  *   L.hide(at) / L.show(at) -> fade the lab out/in (for cuts to other illustrated sets)
  * Everything that moves is a pure function of global time (g0 + t), so chapter files join without a jump.
+ * The lab EVOLVES: LAB(K, { mess: <episode number> }) piles on more junk each episode (levels are cumulative: coffee
+ * cups, pizza boxes, duct tape, scorch marks, a leaking crate, a floor fan, a dying plant, an extra monitor, bunting
+ * from a "party" nobody came to...). Every mess item moves a little. Add new levels at the end of MESS as the series goes.
  * Layout (1920x1080): holo-screen x 150-890, y 150-640 (inside: 175-865, 175-615); shelves right x 1180-1760;
  * desk right x 1250-1850, top at y 690; floor from y 800. Zeroday's 'center' spot overlaps the screen's right edge;
  * his 'presenter' spot (x ~1240) leaves the whole screen visible.
@@ -20,6 +23,36 @@ window.LAB = function (K, opt) {
     return out; };
   const paper = (x, y, r) => `<path d="M${x - r},${y} l${r * .4},${-r * .7} l${r * .7},${r * .1} l${r * .5},${-r * .4} l${r * .3},${r * .9} l${-r * .5},${r * .6} l${-r * .9},${-r * .1} z" fill="#ece6d6" ${S} stroke-width="3"/>`;
 
+  /* ---------- mess that piles up episode by episode ---------- */
+  function messLayer(n) {
+    const cup = (x, y, r, c) => `<g transform="translate(${x},${y}) rotate(${r})"><path d="M-14 -34 H14 L10 0 H-10 Z" fill="${c}" ${S} stroke-width="3"/><rect x="-16" y="-40" width="32" height="8" rx="3" fill="#ece6d6" ${S} stroke-width="2.5"/><rect x="-6" y="-26" width="12" height="12" rx="2" fill="#8a5a3c"/></g>`;
+    const pizza = (x, y, k, r) => `<g transform="translate(${x},${y}) rotate(${r})"><rect x="-78" y="${-26 - k * 26}" width="156" height="24" fill="#e8c9a0" ${S} stroke-width="3"/><rect x="-60" y="${-20 - k * 26}" width="50" height="10" rx="3" fill="#c9544b"/><circle cx="40" cy="${-14 - k * 26}" r="6" fill="#c9544b"/></g>`;
+    const note = (x, y, r, c, t) => `<g transform="translate(${x},${y}) rotate(${r})"><rect x="-40" y="-36" width="80" height="72" fill="${c}" ${S} stroke-width="2.5"/><text x="0" y="6" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="13" fill="${INK}">${t}</text></g>`;
+    const MESS = [
+      // level 1: coffee, notes, more paper
+      [1, cup(1350, 690, -4, '#c9544b') + cup(1380, 690, 6, '#4f7fa8') + cup(1365, 656, -2, '#e0a43a') + note(980, 330, 6, '#8fe0ff', 'WHY 2031?') + note(1100, 420, -8, '#ffb3c8', 'call ME') +
+        paper(600, 990, 18) + paper(900, 1040, 20) + paper(1200, 1000, 16)],
+      // level 2: pizza boxes, duct tape on the screen, cable spaghetti, a flickering EXIT sign
+      [2, pizza(1690, 1000, 0, -3) + pizza(1690, 1000, 1, 4) + pizza(1690, 1000, 2, -6) +
+        `<path d="M780 150 l100 60 M880 150 l-100 60" stroke="#c0c4cc" stroke-width="22" stroke-linecap="square" opacity=".95"/><path d="M780 150 l100 60 M880 150 l-100 60" stroke="#9aa0aa" stroke-width="2" stroke-dasharray="6 8"/>` +
+        `<path d="M1300 906 C1340 960 1420 940 1460 990 S 1560 1030 1600 980" fill="none" stroke="${INK}" stroke-width="10"/><path d="M1300 906 C1340 960 1420 940 1460 990 S 1560 1030 1600 980" fill="none" stroke="#e0a43a" stroke-width="5"/>` +
+        `<path d="M1320 906 C1300 980 1240 1000 1180 1060" fill="none" stroke="${INK}" stroke-width="10"/><path d="M1320 906 C1300 980 1240 1000 1180 1060" fill="none" stroke="#6b9a5b" stroke-width="5"/>` +
+        `<g transform="translate(1810,120)"><rect x="-56" y="-24" width="112" height="48" rx="6" fill="#1b2330" ${S} stroke-width="3"/><text class="lbFlick" x="0" y="9" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="24" fill="#5dff8a">EXIT?</text></g>`],
+      // level 3: scorch mark, leaking crate, floor fan, bucket, wrench + screwdriver, dying plant
+      [3, `<g opacity=".55"><ellipse cx="1440" cy="300" rx="120" ry="80" fill="#1a1410"/><ellipse cx="1440" cy="300" rx="80" ry="52" fill="#0d0a08"/></g>` +
+        `<g transform="translate(860,820)"><rect x="-70" y="-90" width="140" height="90" fill="#8a6a45" ${S}/><path d="M-70 -60 H70 M-70 -30 H70" stroke="${INK}" stroke-width="3"/><text x="0" y="-38" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="16" fill="${INK}">PROTO #7</text>` +
+        `<path d="M40 0 q6 10 0 30" fill="none" stroke="#7dff9a" stroke-width="8" stroke-linecap="round"/><circle class="lbDrip" cx="40" cy="30" r="6" fill="#7dff9a" ${S} stroke-width="2"/><ellipse cx="50" cy="62" rx="44" ry="9" fill="#7dff9a" opacity=".75"/></g>` +
+        `<g transform="translate(1100,1000)"><path d="M-8 0 L-30 60 M8 0 L30 60" stroke="${INK}" stroke-width="8"/><circle r="56" fill="#9aa3ae" ${S} stroke-width="5"/><g class="lbFan">${[0, 90, 180, 270].map(a => `<ellipse cx="0" cy="-26" rx="13" ry="26" fill="#ece6d6" ${S} stroke-width="2.5" transform="rotate(${a})"/>`).join('')}</g><circle r="9" fill="${INK}"/></g>` +
+        `<g transform="translate(230,1010) rotate(-14)"><path d="M-40 -60 H40 L30 10 H-30 Z" fill="#4f7fa8" ${S}/><path d="M-40 -60 Q0 -110 40 -60" fill="none" stroke="${INK}" stroke-width="4"/></g>` +
+        `<g transform="translate(470,1040) rotate(20)"><rect x="-60" y="-8" width="100" height="16" rx="6" fill="#9aa3ae" ${S} stroke-width="3"/><path d="M40 -8 a18 18 0 1 1 0 16" fill="#9aa3ae" ${S} stroke-width="3"/></g>` +
+        `<g transform="translate(1000,1050) rotate(-30)"><rect x="-50" y="-6" width="60" height="12" rx="5" fill="#c9544b" ${S} stroke-width="3"/><rect x="10" y="-3" width="50" height="6" fill="#9aa3ae" ${S} stroke-width="2"/></g>` +
+        `<g transform="translate(1260,690)"><path d="M-22 -40 H22 L16 0 H-16 Z" fill="#c9544b" ${S} stroke-width="3"/><g class="lbDroop"><path d="M0 -40 Q-6 -80 -30 -90 M0 -40 Q10 -76 30 -74 M0 -40 Q0 -90 6 -104" fill="none" stroke="#8a7a3a" stroke-width="6" stroke-linecap="round"/><ellipse cx="-32" cy="-90" rx="10" ry="5" fill="#a89a4a"/><ellipse cx="32" cy="-74" rx="10" ry="5" fill="#a89a4a"/></g></g>`],
+      // level 4: sad party bunting, a second wonky monitor, a "MOM CALLED" note
+      [4, `<path d="M260 80 Q700 150 1150 70" fill="none" stroke="${INK}" stroke-width="3"/>${Array.from({ length: 10 }, (_, i) => { const x = 300 + i * 85, y = 92 + 30 * Math.sin(Math.PI * (i + 0.5) / 10); return `<path class="lbSwing" d="M${x - 22} ${y} L${x + 22} ${y} L${x} ${y + 40} Z" fill="${['#ff7eb6', '#e0a43a', '#7fe8da', '#c9544b'][i % 4]}" ${S} stroke-width="2"/>`; }).join('')}` +
+        `<g transform="translate(1180,640) rotate(-7)"><rect x="-60" y="-50" width="120" height="90" rx="6" fill="#1b2330" ${S} stroke-width="3"/><rect class="lbFlick" x="-50" y="-40" width="100" height="70" fill="#7fe8da" opacity=".6"/></g>` + note(980, 470, -4, '#ffe76a', 'MOM CALLED')]
+    ];
+    return MESS.filter(([lv]) => lv <= n).map(m => m[1]).join('');
+  }
   const svg = `
 <svg id="labsvg" viewBox="0 0 1920 1080" width="1920" height="1080" style="position:absolute;inset:0">
   <defs>
@@ -94,6 +127,7 @@ window.LAB = function (K, opt) {
   <g transform="translate(120,930) rotate(80)"><rect x="-50" y="-12" width="100" height="24" rx="8" fill="#c9544b" ${S}/><path d="M-36 12 L-46 70 M36 12 L46 70 M0 12 V70" stroke="${INK}" stroke-width="8"/></g>
   <!-- smoke from the mess (rises from the shelf box) -->
   ${Array.from({ length: 5 }, (_, i) => `<circle class="lbSm" r="8" fill="#a9a7b0" stroke="#6d6a76" stroke-width="1.5" opacity="0"/>`).join('')}
+  ${messLayer(opt.mess || 0)}
   <rect id="lbDark" x="0" y="0" width="1920" height="1080" fill="#05070c" opacity="0"/>
   </g>
   <g id="lbGlitch" opacity="0">${Array.from({ length: 6 }, (_, i) => `<rect class="gb" x="0" y="${i * 180}" width="1920" height="${14 + (i * 7) % 26}" fill="${i % 2 ? '#2EE6C8' : '#FF4D9D'}" opacity=".35"/>`).join('')}</g>
@@ -107,6 +141,7 @@ window.LAB = function (K, opt) {
   const E = { cone: $('lbCone'), hrs: $('lbHrs'), min: $('lbMin'), spark: $('lbSpark1'), led: $('lbLed'), jar: $('lbJar'), bub: $('lbBub'), goo: $('lbGooP'),
     mon1: $('lbMon1'), mon2: $('lbMon2'), err: $('lbErr'), year: $('lbYear'), st: $$('#lbStatic .st'), nosig: $('lbNoSig'), sm: $$('.lbSm'), glitch: $('lbGlitch'), gb: $$('#lbGlitch .gb'), all: $('lbAll'), dark: $('lbDark') };
 
+  const MS = { fan: $$('.lbFan'), drip: $$('.lbDrip'), flick: $$('.lbFlick'), droop: $$('.lbDroop'), swing: $$('.lbSwing') };
   const events = { on: [], off: [], glitch: [] };
   const lastBefore = (list, t) => list.filter(a => a <= t).reduce((m, a) => Math.max(m, a), -1);
   const G = '0123456789█▓▒', Hh = '█▓▒░#?';
@@ -132,6 +167,12 @@ window.LAB = function (K, opt) {
     E.sm.forEach((s, i) => { const per = 4, p = (((g + i * per / 5) % per) + per) % per / per;
       s.setAttribute('cx', (1460 + 14 * Math.sin(p * 5 + i)).toFixed(1)); s.setAttribute('cy', (310 - 160 * p).toFixed(1)); s.setAttribute('r', (5 + 16 * p).toFixed(1));
       s.setAttribute('opacity', (0.45 * Math.sin(Math.PI * p)).toFixed(3)); });
+    // mess animation
+    MS.fan.forEach(el => el.setAttribute('transform', `rotate(${((g * 520) % 360).toFixed(1)})`));
+    MS.drip.forEach(el => { const p = (g % 1.3) / 1.3; el.setAttribute('cy', (30 + 30 * p * p).toFixed(1)); el.setAttribute('opacity', p < 0.9 ? 1 : 0); });
+    MS.flick.forEach((el, i) => el.setAttribute('opacity', hash(Math.floor(g * 8) + i * 7) > 0.18 ? 1 : 0.15));
+    MS.droop.forEach(el => el.setAttribute('transform', `rotate(${(3 * Math.sin(g * 0.8)).toFixed(2)} 0 -40)`));
+    MS.swing.forEach((el, i) => el.setAttribute('transform', `translate(${(2.5 * Math.sin(g * 1.4 + i)).toFixed(2)},${(1.5 * Math.sin(g * 1.1 + i * 2)).toFixed(2)})`));
     // holo-screen: idle static unless switched on
     const lon = lastBefore(events.on, t), loff = lastBefore(events.off, t), live = lon > loff;
     const fade = live ? Math.max(0, 1 - (t - lon) / 0.4) : 1;

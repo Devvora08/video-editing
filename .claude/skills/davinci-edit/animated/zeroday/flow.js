@@ -21,7 +21,11 @@
  *   stage: a flat colour -> an abstract diagram stage with lighter drifting blobs (shade with `blob`)
  *   bg:    any CSS background behind the layers
  *   parallax: false to move all layers together (default: back .55, mid 1, front 1.35)
- * sh.back / sh.s (mid) / sh.front are ZK groups (card, chip, icon, html, ...); sh.cam(at, [s, x, y], d, ease) reframes.
+ *   light: a light profile for Zeroday in this shot (default: the set's SETS light, the lab's for world shots, a soft
+ *          stage light for stage shots); false = leave his lighting alone. It blends over the transition.
+ * sh.back / sh.s (mid) / sh.front are ZK groups (card, chip, icon, html, ...); sh.cam(at, [s, x, y], d, ease) reframes;
+ * sh.light(at, profile, d) changes his lighting inside the shot (e.g. walking from the window side to the lamp).
+ * Whip wipes get horizontal motion blur that follows the pan speed (#zwhipF).
  */
 window.FLOW = function (K, Z, opt) {
   opt = opt || {};
@@ -30,6 +34,9 @@ window.FLOW = function (K, Z, opt) {
   const mkDiv = (css, id) => { const d = document.createElement('div'); if (id) d.id = id; d.style.cssText = css; return d; };
   const root = mkDiv('position:absolute;inset:0;z-index:20;overflow:hidden;pointer-events:none', 'zflow'); stage.appendChild(root);
   const fx = mkDiv('position:absolute;inset:0;z-index:55;overflow:hidden;pointer-events:none', 'zfx'); stage.appendChild(fx);
+  stage.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute"><defs><filter id="zwhipF" x="-5%" y="0" width="110%" height="100%"><feGaussianBlur id="zwhipB" stdDeviation="0 0"/></filter></defs></svg>');
+  const whipB = document.getElementById('zwhipB');
+  const DM = () => opt.doom || window.__DOOM;   // the rig, for per-shot lighting
   // load every face the sets' SVG text uses up front (text inside hidden shots would otherwise render in a fallback serif)
   stage.insertAdjacentHTML('beforeend', `<div style="position:absolute;left:-999px;top:0;opacity:0"><b style="font:700 20px 'DM Sans'">Aa</b><i style="font:500 20px 'DM Sans'">Aa</i><span style="font:400 20px 'DM Sans'">Aa</span><span style="font:700 20px 'Geist Mono'">Aa</span></div>`);
   // world camera targets: the lab, its screen and Zeroday (wrapped so his own placement stays separate)
@@ -73,6 +80,12 @@ window.FLOW = function (K, Z, opt) {
     if (o.stage) F.blobs(sh, o.blob || 'rgba(255,255,255,.16)');
     const prev = shots[shots.length - 1]; shots.push(sh);
     transition(prev, sh, o.in || 'cut', o);
+    sh.light = (at, p, d) => { const D = DM(); if (D && D.light) D.light(at, p, d); return sh; };
+    if (o.light !== false) {   // light Zeroday for this place, blended across the transition
+      const L = ST && ST.lights || {}, p = o.light || (o.world ? L.lab : o.set ? L[o.set] : o.stage && ST && ST.stageLight ? ST.stageLight(o.stage) : null);
+      const W = { cut: [0, 0.01], zoom: [-0.3, 0.45], wipe: [-0.25, 0.5], burst: [-0.2, 0.25], fade: [-0.35, 0.35], reveal: [0, 0.01] }[prev ? (o.in || 'cut') : 'cut'] || [0, 0.01];
+      if (p) sh.light(Math.max(0, t0 + W[0]), p, W[1]);
+    }
     if (build) build(sh);
     return sh;
   };
@@ -138,8 +151,10 @@ window.FLOW = function (K, Z, opt) {
   };
 
   /* ---------- per-frame: cameras, slides, blobs ---------- */
+  const slideV = (sl, t) => { const [a, D, x0, x1] = sl, p = (t - a) / D; if (p <= 0 || p >= 1) return 0;
+    return Math.abs((x1 - x0) * (p < 0.5 ? 12 * p * p : 3 * Math.pow(-2 * p + 2, 2)) / D); };   // px/s of the io ease
   function update(t) {
-    let worldT = null;
+    let worldT = null, blur = 0;
     for (const sh of shots) {
       const vis = t >= sh.show && t < sh.hide;
       if (!sh.world) {
@@ -150,13 +165,19 @@ window.FLOW = function (K, Z, opt) {
         sh.layers.forEach((L, i) => { L.style.transform = xf(v, sh.k[i]); });
         let sx = 0; for (const sl of [sh.slide].filter(Boolean)) { const [a, D, x0, x1] = sl; sx = x0 + (x1 - x0) * EASE.io(clamp((t - a) / D, 0, 1)); }
         sh.el.style.transform = sx ? `translateX(${sx.toFixed(1)}px)` : '';
+        const sv = sh.slide ? slideV(sh.slide, t) : 0; sh.el.style.filter = sv > 400 ? 'url(#zwhipF)' : ''; blur = Math.max(blur, sv);
       } else if (vis) {
         const v = camVal(sh.cv, t); let sx = 0;
         if (sh.slide) { const [a, D, x0, x1] = sh.slide; sx = x0 + (x1 - x0) * EASE.io(clamp((t - a) / D, 0, 1)); }
         worldT = (sx ? `translateX(${sx.toFixed(1)}px) ` : '') + xf(v, 1);
+        if (sh.slide) blur = Math.max(blur, slideV(sh.slide, t));
       }
     }
     WORLD.forEach(el => { el.style.transform = worldT || ''; });
+    const bw = Math.min(26, blur / 440);   // ~26 px at the peak of a 0.5 s whip
+    whipB.setAttribute('stdDeviation', `${bw.toFixed(2)} 0`);
+    const wf = bw > 0.9 && worldT !== null && shots.some(sh => sh.world && sh.slide && slideV(sh.slide, t) > 400);
+    WORLD.forEach(el => { el.style.filter = wf ? 'url(#zwhipF)' : ''; });
     const g = G0 + t;
     blobs.forEach(el => { const i = +el.dataset.i, sp = 14 + hash(i + 1) * 22, span = 2400; el.style.transform = `translateX(${(((g * sp + hash(i) * span) % span) - 400).toFixed(1)}px)`; });
   }

@@ -4,7 +4,11 @@
  *   D.place('corner', AT('so here is how'), 0.9);
  *
  * Everything he does is a pure function of the timeline's time, so HyperFrames can seek any frame:
- *  - mouth: driven by the chapter's voice (window.DOOM_MOUTH, injected by mk.py), four cartoon shapes
+ *  - mouth: visemes from the words (window.DOOM_VIS, 8 shapes + breath, from shared/doom/visemes.py via mk.py), depth from
+ *    the voice's loudness (window.DOOM_MOUTH); without DOOM_VIS the old four loudness shapes
+ *  - set lighting: D.light(at, profile, d) tints him, rims his lit edge, shades the far side and throws the floor shadow
+ *    away from the light (FLOW does it per shot from the SETS light profiles)
+ *  - follow-through: the head drags behind lean/hop/moves, the glitch hand trails its arm (eased, never overshoots)
  *  - idle: breathing, slow head drift, talk-driven head motion, automatic blinks, smoke and sparks from the
  *    time-engine cube, a teal light leak, visor shimmer
  *  - actions you schedule: place / look / lids / blink / tilt / nod / shake / sigh / spark / glitch / mute
@@ -51,6 +55,30 @@ window.DOOM = function (K, opt) {
       `<g clip-path="url(#dmMC${L})">${L > 1 ? `<path id="dmMT${L}" d="${teeth(L)}" fill="#f2eee4"/>` : ''}` +
       `${L > 1 ? `<ellipse cx="${m.cx}" cy="${m.cy + op[L] * 0.95}" rx="${m.w * 0.42}" ry="3.2" fill="#c4535a"/>` : ''}</g>` +
       `<path id="dmMO${L}" d="${shape(L)}" fill="none" stroke="${RIG.mouthInk}" stroke-width="2.2" stroke-linejoin="round"/></g>`).join('');
+  /* ---------- viseme mouth (2026-11-26): mouth shapes from the sounds of the words (window.DOOM_VIS, one letter per frame
+     from shared/doom/visemes.py). X rest, A M/B/P pressed, B teeth together (most consonants, "ee"), C open (eh, ae),
+     D wide (ah), E rounded (oh, er, r), F puckered (oo, w), G F/V teeth on lip, H L (tongue up), P breath before a line.
+     w = half-width factor, o = depth below the lip line, rd = roundness (0 = wide smile-able slot, 1 = oval),
+     tt = top-teeth band, tb = bottom-teeth band, tg = tongue (0 none, 1 low, 2 raised), ins = inside colour. ---------- */
+  const VIS = {
+    B: { w: 0.9, o: 3.2, rd: 0, tt: 1.9, tb: 1.6, tg: 0 }, C: { w: 0.88, o: 6.6, rd: 0.1, tt: 2.2, tb: 0, tg: 1 },
+    D: { w: 0.95, o: 10.5, rd: 0.05, tt: 2.4, tb: 0, tg: 1 }, E: { w: 0.7, o: 7.2, rd: 0.55, tt: 1.8, tb: 0, tg: 1 },
+    F: { w: 0.42, o: 7.4, rd: 1, tt: 0, tb: 0, tg: 0 }, G: { w: 0.78, o: 5, rd: 0, tt: 2.4, tb: 0, tg: 0, ins: '#d8707a' },
+    H: { w: 0.86, o: 6, rd: 0.1, tt: 2, tb: 0, tg: 2 }, P: { w: 0.5, o: 3.2, rd: 0.7, tt: 0, tb: 0, tg: 0 }
+  };
+  const VRANK = { X: 0, A: 0, B: 1, G: 1, P: 1, F: 2, E: 2, H: 2, C: 2, D: 3 };
+  const vShape = (v, o, k) => { const kk = k * (1 - v.rd * 0.7), x0 = m.cx - m.w * v.w, x1 = m.cx + m.w * v.w, yc = m.cy - 3.6 * kk;
+    const top = m.cy - 2.6 + 1.6 * kk - v.rd * o * 0.9, bot = m.cy + o * 2 + 2.4 * kk;
+    return { d: `M${x0.toFixed(2)},${yc.toFixed(2)} Q${m.cx},${top.toFixed(2)} ${x1.toFixed(2)},${yc.toFixed(2)} Q${m.cx},${bot.toFixed(2)} ${x0.toFixed(2)},${yc.toFixed(2)} Z`,
+      x0, x1, yc, top, bot }; };
+  const vBand = (s, h, fromTop) => fromTop
+    ? `M${s.x0.toFixed(2)},${s.yc.toFixed(2)} Q${m.cx},${s.top.toFixed(2)} ${s.x1.toFixed(2)},${s.yc.toFixed(2)} L${s.x1.toFixed(2)},${(s.yc + h).toFixed(2)} Q${m.cx},${(s.top + h * 2).toFixed(2)} ${s.x0.toFixed(2)},${(s.yc + h).toFixed(2)} Z`
+    : `M${s.x0.toFixed(2)},${s.yc.toFixed(2)} Q${m.cx},${s.bot.toFixed(2)} ${s.x1.toFixed(2)},${s.yc.toFixed(2)} L${s.x1.toFixed(2)},${(s.yc - h).toFixed(2)} Q${m.cx},${(s.bot - h * 2).toFixed(2)} ${s.x0.toFixed(2)},${(s.yc - h).toFixed(2)} Z`;
+  const visG = `<g id="dmV" opacity="0"><clipPath id="dmVC"><path id="dmVCp" d=""/></clipPath><path id="dmVF" d="" fill="#3a1618"/>` +
+    `<g clip-path="url(#dmVC)"><ellipse id="dmVTg" cx="${m.cx}" cy="${m.cy}" rx="${m.w * 0.42}" ry="3.2" fill="#c4535a"/><path id="dmVTt" d="" fill="#f2eee4"/><path id="dmVTb" d="" fill="#f2eee4"/></g>` +
+    `<path id="dmVO" d="" fill="none" stroke="${RIG.mouthInk}" stroke-width="2.2" stroke-linejoin="round"/></g>` +
+    `<path id="dmVA" d="" fill="none" stroke="${RIG.mouthInk}" stroke-width="2.9" stroke-linecap="round" opacity="0"/>` +
+    `<path id="dmVAl" d="M${m.cx - 9},${m.cy + 3.4} Q${m.cx},${m.cy + 6.6} ${m.cx + 9},${m.cy + 3.4}" fill="none" stroke="${RIG.mouthInk}" stroke-width="1.6" stroke-linecap="round" opacity="0"/>`;
   const eyeDefs = ['L', 'R'].map(k => { const e = EYE[k];
     return `<clipPath id="dmClip${k}"><ellipse cx="${e.cx}" cy="${e.cy}" rx="${e.rx - 0.8}" ry="${e.ry - 0.8}"/></clipPath>` +
       `<clipPath id="dmBelow${k}"><rect x="${e.cx - e.rx - 2}" y="${e.lid + 0.6}" width="${e.rx * 2 + 4}" height="${e.ry * 2}"/></clipPath>`; }).join('');
@@ -88,8 +116,22 @@ window.DOOM = function (K, opt) {
   const [ax, ay] = RIG.armC, [gx, gy] = RIG.armG, [wx, wy] = RIG.wrist;
   K.$('#stage').insertAdjacentHTML('beforeend', `
 <div id="doom" style="position:absolute;left:${960 - W / 2}px;top:${935 - H}px;width:${W}px;height:${H}px;z-index:40;transform-origin:50% 100%;pointer-events:none">
+  <svg width="0" height="0" style="position:absolute"><defs>
+    <filter id="dmLightF" x="-6%" y="-4%" width="112%" height="108%" color-interpolation-filters="sRGB">
+      <feFlood id="dmLfA" flood-color="#ffffff"/><feComposite in2="SourceAlpha" operator="in" result="amb"/>
+      <feBlend in="SourceGraphic" in2="amb" mode="multiply" result="base"/>
+      <feOffset id="dmLfSo" in="SourceAlpha" dx="0" dy="0" result="so"/><feComposite in="SourceAlpha" in2="so" operator="out" result="sm"/>
+      <feGaussianBlur in="sm" stdDeviation="6" result="smb"/><feFlood id="dmLfSc" flood-color="#1c1536" flood-opacity="0"/>
+      <feComposite in2="smb" operator="in"/><feComposite in2="SourceAlpha" operator="in" result="shd"/>
+      <feBlend in="shd" in2="base" mode="multiply" result="b2"/>
+      <feMorphology in="SourceAlpha" operator="erode" radius="2.4" result="er"/><feOffset id="dmLfRo" in="er" dx="0" dy="0" result="ro"/><feComposite in="er" in2="ro" operator="out" result="rm"/>
+      <feGaussianBlur in="rm" stdDeviation="1.2" result="rmb"/><feFlood id="dmLfRc" flood-color="#ffffff" flood-opacity="0"/>
+      <feComposite in2="rmb" operator="in"/><feComposite in2="er" operator="in" result="rim"/>
+      <feBlend in="rim" in2="b2" mode="screen" result="b3"/><feComposite in="b3" in2="SourceAlpha" operator="in"/>
+    </filter></defs></svg>
   <div id="dmShadow" style="position:absolute;left:40px;right:40px;bottom:-14px;height:34px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),rgba(0,0,0,0))"></div>
   <div id="dmRig" style="position:absolute;inset:0;transform-origin:${RIG.pivot[0]}px ${H}px;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45))">
+   <div id="dmLit" style="position:absolute;inset:0">
     <img id="dmLegL" src="doom/legL.png" width="${W}" height="${H}" style="position:absolute;inset:0;transform-origin:${RIG.hipL[0]}px ${RIG.hipL[1]}px" alt="">
     <img id="dmLegR" src="doom/legR.png" width="${W}" height="${H}" style="position:absolute;inset:0;transform-origin:${RIG.hipR[0]}px ${RIG.hipR[1]}px" alt="">
     <img id="dmBody" src="doom/body.png" width="${W}" height="${H}" style="position:absolute;inset:0" alt="">
@@ -104,7 +146,7 @@ window.DOOM = function (K, opt) {
         <path id="dmHapR" d="M227,109 Q240.5,95 254,109" fill="none" stroke="${RIG.lidInk}" stroke-width="3" stroke-linecap="round" opacity="0"/>
         <path id="dmBrowL" d="M172,80 Q188,76.6 205,80" fill="none" stroke="#2a1d1a" stroke-width="4.4" stroke-linecap="round"/>
         <path id="dmBrowR" d="M226,80 Q242,76.6 257,80" fill="none" stroke="#2a1d1a" stroke-width="4.4" stroke-linecap="round"/>
-        ${mouthG}
+        ${mouthG}${visG}
         ${Array.from({ length: 4 }, (_, i) => `<circle id="dmSt${i}" r="6" fill="#f4f4f8" stroke="#b9b9c6" stroke-width="1.4" opacity="0"/>`).join('')}
         <g clip-path="url(#dmVis)"><rect id="dmShine" x="${vx - 40}" y="${vy - 10}" width="18" height="${vh + 20}" fill="#e8fffb" opacity=".22" transform="skewX(-20)"/>
           <rect id="dmGlitch" x="${vx}" y="${vy}" width="${vw}" height="${vh}" fill="#ff4d5e" opacity="0"/>
@@ -134,6 +176,7 @@ window.DOOM = function (K, opt) {
       </div>
     </div>
     <img src="doom/cuff.png" width="${W}" height="${H}" style="position:absolute;inset:0" alt="">
+   </div>
     <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="position:absolute;inset:0;overflow:visible">${puffs}${sparks}</svg>
   </div>
 </div>`);
@@ -146,7 +189,10 @@ window.DOOM = function (K, opt) {
     mf: [0, 1, 2, 3].map(L => L ? [el('dmMCp' + L), el('dmMF' + L), el('dmMO' + L), el('dmMT' + L)] : null),
     brow: [el('dmBrowL'), el('dmBrowR')], hap: [el('dmHapL'), el('dmHapR')], wide: [el('dmWideL'), el('dmWideR')], pw: [el('dmPWL'), el('dmPWR')],
     blush: [el('dmBlL'), el('dmBlR')], st: [0, 1, 2, 3].map(i => el('dmSt' + i)),
-    ic: Object.fromEntries(['heart', 'flame', 'drop', 'spark', 'ha', 'q'].map(n => [n, el('dmIc_' + n)])) };
+    ic: Object.fromEntries(['heart', 'flame', 'drop', 'spark', 'ha', 'q'].map(n => [n, el('dmIc_' + n)])),
+    v: { g: el('dmV'), cp: el('dmVCp'), f: el('dmVF'), tg: el('dmVTg'), tt: el('dmVTt'), tb: el('dmVTb'), o: el('dmVO'), a: el('dmVA'), al: el('dmVAl') },
+    lit: el('dmLit'), shadow: el('dmShadow'), lf: { a: el('dmLfA'), so: el('dmLfSo'), sc: el('dmLfSc'), ro: el('dmLfRo'), rc: el('dmLfRc') } };
+  const VISF = opt.visemes === false ? '' : String(opt.visemes || window.DOOM_VIS || '');   // one viseme letter per frame (empty = the old 4-level mouth)
   const rotP = (x, y, [px, py], deg) => { const r = deg * Math.PI / 180, c = Math.cos(r), sn = Math.sin(r), dx = x - px, dy = y - py;
     return [px + dx * c - dy * sn, py + dx * sn + dy * c]; };
 
@@ -166,7 +212,13 @@ window.DOOM = function (K, opt) {
   const T = { lids: track(opt.lids || 0), look: track(LOOK[opt.look || 'camera']), tilt: track(0),
     armC: track(0), armG: track(0), wrist: track(0), lean: track(0), sink: track(0),
     brow: track([0, 0]), skep: track(0), wide: track(0), happy: track(0), blush: track(0), smile: track(0), open: track(0), bounce: track(0),
-    dim: track(0), steam: track(0), mlids: track(0) };
+    dim: track(0), steam: track(0), mlids: track(0),
+    // light: [lx, ly, key r,g,b, amb r,g,b, amb strength, rim, form shade, floor-shadow strength]
+    light: track([-0.6, -0.8, 255, 255, 255, 255, 255, 255, 0, 0, 0, 1]) };
+  let litOn = false;
+  const hex3 = h => { h = String(h || '#ffffff').replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+  const rgb = (r, g, b) => `rgb(${Math.round(r)},${Math.round(g)},${Math.round(b)})`;
+  const moves = [];   // [at, d, dx] of place/walk, for lean-into-the-move follow-through
   const ev = { blink: [], nod: [], shake: [], sigh: [], spark: [], glitch: [], mute: [],
     hop: [], walk: [], wave: [], cshake: [], flick: [], pose: [], icon: [], moods: [] };
   const busy = { C: [], G: [] };   // explicit gesture windows; automatic gestures stay out of them
@@ -181,17 +233,46 @@ window.DOOM = function (K, opt) {
 
   /* ---------- per-frame update ---------- */
   const since = (list, t, d) => { let best = -1; for (const a of list) { const at = Array.isArray(a) ? a[0] : a; if (t >= at && t < at + d) best = at; } return best; };
+  const hopY = t => { const hp = since(ev.hop, t, 0.55); return hp >= 0 ? -24 * bump((t - hp) / 0.55) : 0; };
+  // speed of place()/walk() moves (power3.inOut), in stage px/s: the body leans into a move and the head drags behind it
+  const moveVel = t => { let v = 0; for (const [a, d, dx] of moves) if (t > a && t < a + d) { const p = (t - a) / d; v += dx * (p < 0.5 ? 12 * p * p : 3 * Math.pow(-2 * p + 2, 2)) / d; } return v; };
+  const leanBase = t => val(T.lean, t) + clamp(moveVel(t) / 1000 * 2.6, -6, 6);
   function update(t) {
     const tg = t + T0;
     const f = Math.round(t * FPS), muted = ev.mute.some(([a, b]) => t >= a && t < b);
     const lv = muted ? 0 : (LV[f] || 0), av = muted ? 0 : (avg[f] || 0);
     const smile = val(T.smile, t), happy = val(T.happy, t), wide = val(T.wide, t), bounce = val(T.bounce, t);
     const dim = 1 - 0.8 * val(T.dim, t);
-    let lvm = muted ? 0 : Math.max(lv, Math.round(val(T.open, t) * (0.75 + 0.25 * Math.abs(Math.sin(t * 9)))));
-    if (lvm > 3) lvm = 3;
-    for (let i = 0; i < 4; i++) E.m[i].setAttribute('opacity', i === lvm ? 1 : 0);
-    if (lvm === 0) E.m[0].setAttribute('d', closed(smile));
-    else { const [cp, fp, outl, tt] = E.mf[lvm], d = shape(lvm, smile); cp.setAttribute('d', d); fp.setAttribute('d', d); outl.setAttribute('d', d); if (tt) tt.setAttribute('d', teeth(lvm, smile)); }
+    const openL = muted ? 0 : Math.min(3, Math.round(val(T.open, t) * (0.75 + 0.25 * Math.abs(Math.sin(t * 9)))));
+    if (VISF) {   // viseme mouth: shape from the sound, depth from the voice's loudness, mood carries through `smile`
+      let vc = muted ? 'X' : (VISF[f] || 'X');
+      if (openL > (VRANK[vc] || 0)) vc = 'XBCD'[openL];
+      for (let i = 0; i < 4; i++) E.m[i].setAttribute('opacity', 0);
+      const V = E.v, env = MOUTH.length ? (MOUTH[f] || 0) : 0.5;
+      if (vc === 'X' || vc === 'A') {
+        V.g.setAttribute('opacity', 0);
+        if (vc === 'X') { E.m[0].setAttribute('opacity', 1); E.m[0].setAttribute('d', closed(smile)); V.a.setAttribute('opacity', 0); V.al.setAttribute('opacity', 0); }
+        else { const k = smile, w = m.w * 0.82; V.a.setAttribute('d', `M${m.cx - w},${(m.cy + 0.6 - 3.6 * k).toFixed(2)} Q${m.cx},${(m.cy - 1.2 + 5 * k).toFixed(2)} ${m.cx + w},${(m.cy + 0.6 - 3.6 * k).toFixed(2)}`);
+          V.a.setAttribute('opacity', 1); V.al.setAttribute('opacity', 0.8); }
+      } else {
+        V.a.setAttribute('opacity', 0); V.al.setAttribute('opacity', 0);
+        const v = VIS[vc] || VIS.C, o = v.o * clamp(0.78 + 0.5 * env + 0.25 * av, 0.75, 1.3), s = vShape(v, o, smile);
+        V.cp.setAttribute('d', s.d); V.f.setAttribute('d', s.d); V.o.setAttribute('d', s.d); V.f.setAttribute('fill', v.ins || '#3a1618');
+        V.tt.setAttribute('d', v.tt ? vBand(s, vc === 'G' ? o * 0.42 : v.tt, true) : '');
+        V.tb.setAttribute('d', v.tb ? vBand(s, v.tb, false) : '');
+        V.tg.setAttribute('opacity', v.tg ? 1 : 0);
+        if (v.tg) { V.tg.setAttribute('cy', (v.tg === 2 ? m.cy + o * 0.15 : (s.yc + s.bot) / 2 - 1).toFixed(2)); V.tg.setAttribute('rx', (m.w * v.w * 0.46).toFixed(2)); }
+        V.g.setAttribute('opacity', 1);
+      }
+    } else {
+      let lvm = muted ? 0 : Math.max(lv, openL);
+      if (lvm > 3) lvm = 3;
+      for (let i = 0; i < 4; i++) E.m[i].setAttribute('opacity', i === lvm ? 1 : 0);
+      if (lvm === 0) E.m[0].setAttribute('d', closed(smile));
+      else { const [cp, fp, outl, tt] = E.mf[lvm], d = shape(lvm, smile); cp.setAttribute('d', d); fp.setAttribute('d', d); outl.setAttribute('d', d); if (tt) tt.setAttribute('d', teeth(lvm, smile)); }
+    }
+    // breath before a line (visemes 'P'): a small lift of the head and chest
+    let breath = 0; if (VISF && VISF[f] === 'P') { let a = f; while (a > 0 && VISF[a - 1] === 'P') a--; let b2 = f; while (VISF[b2 + 1] === 'P') b2++; breath = bump((f - a + 0.5) / (b2 - a + 1)); }
 
     let blink = 0; const b = since(ev.blink, t, 0.2);
     if (b >= 0) { const p = t - b; blink = p < 0.06 ? p / 0.06 : p < 0.1 ? 1 : 1 - (p - 0.1) / 0.1; }
@@ -222,8 +303,11 @@ window.DOOM = function (K, opt) {
     for (const n in E.ic) { let o = 0; for (const [a, nm, d] of ev.icon) if (nm === n && t >= a && t < a + d) { const q = (t - a) / d; o = q < 0.12 ? (Math.sin(t * 60) > 0 ? 1 : 0.3) : q > 0.85 ? (1 - q) / 0.15 : 1; }
       E.ic[n].setAttribute('opacity', o.toFixed(2)); E.ic[n].setAttribute('transform', `scale(${(1 + 0.12 * Math.sin(t * 7)).toFixed(3)})`); }
 
-    let rot = val(T.tilt, t) + 0.8 * Math.sin(tg * 1.19) + 0.45 * Math.sin(tg * 2.71 + 1) + av * 2 * Math.sin(tg * 2.3 + 0.4);
-    let hy = -2 * av + 1.1 * Math.sin(tg * 1.7);
+    // follow-through (2026-11-26): the head trails the body's lean and hop, the glitch hand trails its arm. Lag-differences
+    // of eased tracks, so they ease out to rest and never swing past it (no bounce).
+    const headDrag = -0.9 * (leanBase(t) - leanBase(t - 0.15)), hopLag = -0.45 * (hopY(t) - hopY(t - 0.07));
+    let rot = val(T.tilt, t) + 0.8 * Math.sin(tg * 1.19) + 0.45 * Math.sin(tg * 2.71 + 1) + av * 2 * Math.sin(tg * 2.3 + 0.4) + headDrag;
+    let hy = -2 * av + 1.1 * Math.sin(tg * 1.7) + hopLag - 2.2 * breath;
     const nd = since(ev.nod, t, 0.9); if (nd >= 0) hy += 6 * bump(((t - nd) / 0.45) % 1);
     const sh = since(ev.shake, t, 0.9); if (sh >= 0) { const p = (t - sh) / 0.9; rot += 3.5 * Math.sin(p * Math.PI * 4) * (1 - p); }
     if (sg >= 0) { rot += 2.2 * bump((t - sg) / 1.4); hy += 7 * bump((t - sg) / 1.4); }
@@ -233,8 +317,8 @@ window.DOOM = function (K, opt) {
     E.head.style.transform = `translate(0px,${hy.toFixed(2)}px) rotate(${rot.toFixed(3)}deg)`;
 
     // body: weight shift, lean, hop, walk cycle
-    let lean = val(T.lean, t) + 0.7 * Math.sin(tg * 0.43) + 0.35 * Math.sin(tg * 0.91 + 2), by = 0, sq = 0;
-    const hp = since(ev.hop, t, 0.55); if (hp >= 0) { const p = (t - hp) / 0.55; by -= 24 * bump(p); sq = p < 0.12 ? 0.03 * (1 - p / 0.12) : 0; }
+    let lean = leanBase(t) + 0.7 * Math.sin(tg * 0.43) + 0.35 * Math.sin(tg * 0.91 + 2), by = hopY(t), sq = 0;
+    const hp = since(ev.hop, t, 0.55); if (hp >= 0) { const p = (t - hp) / 0.55; sq = p < 0.12 ? 0.03 * (1 - p / 0.12) : 0; }
     let step = 0, wk = 0; for (const [a, b] of ev.walk) if (t >= a - 0.15 && t < b + 0.15) {
       wk = Math.min(1, (t - a + 0.15) / 0.15, (b + 0.15 - t) / 0.15); step = Math.sin((t - a) * Math.PI * 2 * 1.7); }
     by -= wk * 5 * Math.abs(step); lean += wk * 1.2 * step;
@@ -247,7 +331,7 @@ window.DOOM = function (K, opt) {
     const cs = since(ev.cshake, t, 0.7); if (cs >= 0) aC += 5 * Math.sin((t - cs) * 55) * (1 - (t - cs) / 0.7);
     let aG = val(T.armG, t) + 1.6 * Math.sin(tg * 0.71 + 3) + wk * 9 * step;
     for (const [a, b] of ev.wave) if (t >= a && t < b) aG += 13 * Math.sin((t - a) * Math.PI * 2 * 2.4) * Math.min(1, (t - a) / 0.2, (b - t) / 0.2);
-    let wr = val(T.wrist, t) + 3 * Math.sin(tg * 1.3 + 0.5);
+    let wr = val(T.wrist, t) + 3 * Math.sin(tg * 1.3 + 0.5) - clamp(0.4 * (val(T.armG, t) - val(T.armG, t - 0.1)), -14, 14);
     E.armC.style.transform = `rotate(${aC.toFixed(2)}deg)`;
     E.armG.style.transform = `rotate(${aG.toFixed(2)}deg)`;
     E.handG.style.transform = `rotate(${wr.toFixed(2)}deg)`;
@@ -259,7 +343,20 @@ window.DOOM = function (K, opt) {
     E.armG.style.filter = on ? 'drop-shadow(3px 0 0 rgba(255,61,90,.85)) drop-shadow(-3px 0 0 rgba(46,230,200,.85))' : 'none';
     E.armG.style.translate = on ? `${(Math.sin(t * 77) * 3).toFixed(1)}px 0px` : '0px 0px';
 
-    const br = 1 + 0.006 * Math.sin(tg * 1.75) - (sg >= 0 ? 0.012 * bump((t - sg) / 1.4) : 0) - sq;
+    const br = 1 + 0.006 * Math.sin(tg * 1.75) - (sg >= 0 ? 0.012 * bump((t - sg) / 1.4) : 0) - sq + 0.008 * breath;
+
+    // set lighting: ambient tint, form shadow on the far side, rim on the lit edge, floor shadow thrown away from the light
+    if (litOn) {
+      const [lx0, ly0, kr, kg, kb, ar, ag, ab, ak, rim, shd, cast] = val(T.light, t), ln = Math.hypot(lx0, ly0) || 1, lx = lx0 / ln, ly = ly0 / ln;
+      E.lf.a.setAttribute('flood-color', rgb(255 + (ar - 255) * ak, 255 + (ag - 255) * ak, 255 + (ab - 255) * ak));
+      E.lf.so.setAttribute('dx', (lx * 15).toFixed(2)); E.lf.so.setAttribute('dy', (ly * 10).toFixed(2));
+      E.lf.sc.setAttribute('flood-color', rgb(ar * 0.35, ag * 0.35, ab * 0.4)); E.lf.sc.setAttribute('flood-opacity', (0.42 * shd).toFixed(3));
+      E.lf.ro.setAttribute('dx', (-lx * 7).toFixed(2)); E.lf.ro.setAttribute('dy', (-ly * 5).toFixed(2));
+      E.lf.rc.setAttribute('flood-color', rgb(kr, kg, kb)); E.lf.rc.setAttribute('flood-opacity', Math.min(1, 1.1 * rim).toFixed(3));
+      E.shadow.style.transform = `translateX(${(-lx * 46 * cast).toFixed(1)}px) scaleX(${(1 + 0.5 * Math.abs(lx) * cast).toFixed(3)})`;
+      E.shadow.style.opacity = (0.55 + 0.45 * cast).toFixed(3);
+      E.shadow.style.background = `radial-gradient(closest-side,${rgb(ar * 0.15, ag * 0.12, ab * 0.2).replace('rgb', 'rgba').replace(')', ',.62)')},rgba(0,0,0,0))`;
+    }
     E.rig.style.transform = `translate(${jx.toFixed(2)}px,${by.toFixed(2)}px) rotate(${lean.toFixed(3)}deg) scale(1,${br.toFixed(4)})`;
 
     // visor: a slow glint every ~7 s; glitch = red flash + warning triangle
@@ -388,7 +485,16 @@ window.DOOM = function (K, opt) {
     spot(name, v) { POS[name] = Object.assign({ x: 0, y: 0, scale: SPOT.center }, v); return D; },
     /** Move him: 'center' | 'corner' | 'corner-left' | 'off' | 'off-left'. Smooth, no bounce. */
     place(where, at, d) { const p = POS[where]; if (!p) throw new Error('DOOM.place: unknown spot ' + where);
-      tl.to('#doom', { x: p.x, y: p.y, scale: p.scale, duration: d || 0.9, ease: 'power3.inOut' }, at); return D; },
+      d = d || 0.9; let px = (POS[opt.at || 'center'] || POS.center).x; for (const [a, , , x1] of moves) if (a <= at) px = x1;
+      if (d > 0.05) moves.push([at, d, p.x - px, p.x]); else moves.push([at, 0, 0, p.x]); moves.sort((a, b) => a[0] - b[0]);
+      tl.to('#doom', { x: p.x, y: p.y, scale: p.scale, duration: d, ease: 'power3.inOut' }, at); return D; },
+    /** Set lighting (2026-11-26): blend to a light profile over d seconds. FLOW calls this on every shot from the set's
+     *  profile (SETS lights), so pages rarely need it. p = { from: [x, y] direction TO the light (screen coords, e.g.
+     *  [-1, -0.6] = upper left), key: rim colour, amb: ambient colour, ambK: 0..1 tint, rim: 0..1, shade: 0..1, cast: 0..1 }. */
+    light(at, p, d) { if (!p) return D; litOn = true; E.lit.style.filter = 'url(#dmLightF)';
+      const [lx, ly] = p.from || [-0.6, -0.8], k = hex3(p.key), a = hex3(p.amb);
+      add(T.light, at, [lx, ly, ...k, ...a, p.ambK === undefined ? 0.25 : p.ambK, p.rim === undefined ? 0.6 : p.rim, p.shade === undefined ? 0.5 : p.shade, p.cast === undefined ? 0.8 : p.cast], d || 0.01);
+      return D; },
     /** Eye direction: a LOOK name or [dx, dy] in rig pixels. In the corner he usually looks 'left' at the infographic. */
     look(at, dir, d) { add(T.look, at, Array.isArray(dir) ? dir : LOOK[dir], d || 0.25); return D; },
     /** Lids below his natural half-lid line: 0 = his normal look, 0.4 = unimpressed, 1 = shut. */
@@ -457,5 +563,6 @@ window.DOOM = function (K, opt) {
       const mname = TAG2MOOD[k]; if (mname) D.mood(at, mname); return D; },
     finish, update
   };
+  window.__DOOM = D;   // FLOW finds the rig here to light it per shot
   return D;
 };

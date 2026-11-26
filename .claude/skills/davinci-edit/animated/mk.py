@@ -49,9 +49,12 @@ if DOOM:
     os.makedirs(os.path.join(d, 'doom'), exist_ok=True)
     for f in ('body.png', 'head.png', 'armC.png', 'armG.png', 'handG.png', 'cuff.png', 'legL.png', 'legR.png'): shutil.copy(os.path.join(KIT, 'shared', 'doom', f), os.path.join(d, 'doom', f))
     shutil.copy(os.path.join(KIT, 'shared', 'doom.js'), os.path.join(d, 'doom.js'))
-    sys.path.insert(0, os.path.join(KIT, 'shared', 'doom')); from mouth import envelope
+    sys.path.insert(0, os.path.join(KIT, 'shared', 'doom')); from mouth import envelope; from visemes import visemes
     mf = os.path.join(d, 'moods.json'); moods = json.load(open(mf)) if os.path.exists(mf) else []   # beats.py: the script's v3 emotion tags, timed
-    doom_tags = f'<script>window.DOOM_MOUTH = {json.dumps(envelope(os.path.join(d, "voice.wav")), separators=(",", ":"))}; window.DOOM_MOODS = {json.dumps(moods)};</script>\n<script src="doom.js"></script>'
+    env = envelope(os.path.join(d, "voice.wav"))
+    wf = os.path.join(d, 'words.json')   # mouth shapes from the words (visemes.py); falls back to loudness-only shapes without words
+    vis = visemes(json.load(open(wf, encoding='utf-8')), len(env), 30, env) if os.path.exists(wf) else ''
+    doom_tags = f'<script>window.DOOM_MOUTH = {json.dumps(env, separators=(",", ":"))}; window.DOOM_VIS = {json.dumps(vis)}; window.DOOM_MOODS = {json.dumps(moods)};</script>\n<script src="doom.js"></script>'
 def sdur(f): return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', os.path.join(d, 'sfx', f)]).decode())
 aud = [f'<audio id="vo" src="voice.wav" data-start="0" data-duration="{dur:.3f}" data-track-index="10" data-volume="1"></audio>']
 for i, (t, f, v) in enumerate(sorted(sfx)):   # every sound on its own track; long ones capped

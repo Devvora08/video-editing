@@ -136,7 +136,7 @@ spoken chapter headings no, chapter navbar no; seamless joins between chapters; 
 
 ### Kit pieces
 - `shared/doom.js` + `shared/doom/{body,head}.png` (from `build_rig.py`, measured on `characters/dr-zeroday/cutout.png`):
-  mouth from the voice (4 shapes), blinks, half-lid default, pupils `look()`, `lids()`, `tilt/nod/shake/sigh`, `spark()` (cube),
+  mouth from the words (visemes, see "Set lighting, lip-sync and follow-through"), blinks, half-lid default, pupils `look()`, `lids()`, `tilt/nod/shake/sigh`, `spark()` (cube),
   `glitch()` (red visor flash + warning), `place('center'|'corner'|'corner-left'|'off'|'off-left')`. Idle runs on global
   time (`t0: G0`) so chapter joins don't jump. CENTER fills x ~780-1140 (put things at x < 720 or x > 1200); CORNER fills
   x ~1690-1855, y ~600-935. Feet at y 935, above the subtitles.
@@ -236,7 +236,21 @@ into the next scene. Nothing goes back to a place it already left. Rules that fo
   `rooftop`, `cafe` (R.counter), `boardroom` (R.screen), `space`, `factory` (R.belt), plus the older office / servers /
   street / stage / home. Zeroday as a big foreground presenter inside a set: spot `fg: {x: -560, y: 400, scale: 1.9}`.
   People feet ~y 790-840 so foreground desks/counters overlap them. Demo: `edited_videos/_flow_test`.
-  Keep adding sets as episodes need them; never reuse one inside the same chapter.
+  **Fresh environments every episode (creator, 2026-11-26):** these sets are a starting library, not a rotation.
+  - **The lab evolves**: it's the one constant, and it gets messier every episode: `LAB(K, {mess: <episode number>})`
+    (levels are cumulative; add a new MESS level in lab.js each episode so the junk keeps piling up and moving).
+  - **A few recurring sets** may come back on purpose (a running gag, a place the story returns to) when the creator
+    wants it. Everything else, every explanatory scene, is a NEW environment built for that episode's topic. Nothing
+    may feel repetitive: never a set from the previous episode, never the old flat office / servers / street / stage / home.
+  - **EXTREMELY detailed (v3 standard)**: 300+ drawn shapes per environment (`ST.shapes(name)`; the v3 demo sets run
+    333-1071), its own dominant hue, three depth layers, a light profile in `ST.lights`, and 6+ kinds of loop
+    (`ST.loops(name)`): things that swing (`zpend`), bob (`zbob`), spin (`zspin`), steam, flicker, flap (`zflap`),
+    blink, sway, drift. Every object, character and transition should be vibrant and moving: people blink
+    (automatic) and talk (`talk: [[a, b]]`), animals breathe and wag, recurring characters like `ST.robot()` bob.
+  - Check what earlier episodes used first: `grep -oh "set: '[a-z]*'" edited_videos/ep*/_work/build/ch*/page.html`.
+    Never reuse a set inside the same chapter.
+  - Reference build: `edited_videos/_style_demo` (Ep 2 voice, 38 s: lab mess 3 -> study -> museum -> loft -> airport
+    -> engine room; v3 sets in sets.js "rich worlds v3").
 
 ### Moods, emotion tags and keep-clear labels (2026-11-25)
 - **Moods**: `D.mood(at, 'angry'|'laugh'|'smile'|'sad'|'excited'|'nervous'|'fluster'|'smug'|'surprised'|'deadpan'|'serious'|'neutral', hold)`
@@ -253,3 +267,27 @@ into the next scene. Nothing goes back to a place it already left. Rules that fo
   other key object with `Z.subject(sel)`. `Z.info` cards move to the top-right automatically when a subject sits under
   the top-left slot. Gate every build with `python qc_overlap.py edited_videos/<video> <chapters>` (seeks the page every
   0.25 s; lists any label/card/chip covering a subject or Zeroday's face); fix until it prints "no overlaps".
+
+### Set lighting, lip-sync and follow-through (2026-11-26)
+Demo and stills: `edited_videos/_style_upgrade_test` (ch1 after, ch2 before, ch3 mouth-shape sheet;
+`light_before_after.png`, `viseme_sheet.png`).
+- **Set lighting**: Zeroday takes the light of each place. Every set has a profile in `ST.lights` (`from` = direction to
+  the main light, `key` = edge-light colour, `amb` + `ambK` = ambient tint, `rim`, `shade` = far-side form shadow, `cast` =
+  floor shadow thrown away from the light). FLOW applies it on every shot and blends it across the transition (world
+  shots use `lab`, stage shots `ST.stageLight(colour)`); override with `light: {...}` on a shot, `light: false` to leave
+  him alone, or `sh.light(at, profile, d)` / `D.light(at, profile, d)` mid-shot. The edge light sits inside his ink line
+  (eroded mask), so outlines stay crisp. **A new set needs a light profile** that matches its drawn light (window
+  side, lamp colour, sunset), or he looks pasted in.
+- **Lip-sync from the words**: mk.py runs `shared/doom/visemes.py` on `chN/words.json` and injects `window.DOOM_VIS`
+  (one letter per frame). Shapes: X rest, A M/B/P pressed, B teeth together, C open, D wide, E rounded, F puckered (oo/w),
+  G top teeth on lower lip (F/V), H L, P breath before a line (small head + chest lift). Letter rules + a short irregular
+  word list, no dictionary or download; shapes lead the sound by 2 frames, never hold under 2 frames, and depth follows
+  the voice's loudness. Moods carry through (smile lifts the corners; F/E resist it). Bad shape on a word: add it to
+  `EXCEPT` in visemes.py. `DOOM(K, {visemes: false})` = the old loudness-only mouth.
+- **Follow-through**: the head drags behind lean, hops and `place`/`walk` moves (the body leans into a move), the glitch
+  hand trails its arm. Built from eased lag-differences, so nothing swings past its rest pose (no bounce).
+- **Living sets**: on top of clouds, motes, steam, clocks, fans and blinkers, plants (`plantV`) sway from the pot, lamp
+  and screen glows (`glow`) breathe, monitors (`monitorW`) flicker and scan, factory rollers turn, and people from
+  `ST.people` breathe and shift their weight (`idle: false` to stop one). Rule: every set has 3+ kinds of loop (check with
+  `ST.loops(name)`) and the camera never sits still, so no frame is ever frozen.
+- **Whip blur**: `in: 'wipe'` shots get horizontal motion blur that follows the pan speed (~26 px at the peak).
