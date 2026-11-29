@@ -53,7 +53,9 @@ window.FLOW = function (K, Z, opt) {
   const camVal = (c, t) => { let cur = c.init.slice();
     for (const k of c.keys) { if (t < k.at) break; const p = EASE[k.e || 'io'](clamp((t - k.at) / k.d, 0, 1)); cur = cur.map((v, i) => v + (k.v[i] - v) * p); }
     return cur; };
-  const xf = ([s, x, y], k) => { const sk = 1 + (s - 1) * k, fx_ = 960 + (x - 960) * k, fy = 540 + (y - 540) * k;
+  // the camera never shows past the frame's edge: the centre point is clamped so a zoomed layer still covers 1920x1080
+  const xf = ([s, x, y], k) => { const sk = 1 + (s - 1) * k; let fx_ = 960 + (x - 960) * k, fy = 540 + (y - 540) * k;
+    if (sk >= 1) { fx_ = clamp(fx_, 960 / sk, 1920 - 960 / sk); fy = clamp(fy, 540 / sk, 1080 - 540 / sk); }
     return `translate(${(960 - fx_ * sk).toFixed(2)}px,${(540 - fy * sk).toFixed(2)}px) scale(${sk.toFixed(4)})`; };
   const fill = ([x, y, w, h]) => [Math.max(1920 / w, 1080 / h), x + w / 2, y + h / 2];
 

@@ -220,7 +220,7 @@ window.DOOM = function (K, opt) {
   const rgb = (r, g, b) => `rgb(${Math.round(r)},${Math.round(g)},${Math.round(b)})`;
   const moves = [];   // [at, d, dx] of place/walk, for lean-into-the-move follow-through
   const ev = { blink: [], nod: [], shake: [], sigh: [], spark: [], glitch: [], mute: [],
-    hop: [], walk: [], wave: [], cshake: [], flick: [], pose: [], icon: [], moods: [] };
+    hop: [], walk: [], wave: [], cshake: [], flick: [], pose: [], icon: [], moods: [], dance: [] };
   const busy = { C: [], G: [] };   // explicit gesture windows; automatic gestures stay out of them
   const isBusy = (arm, a, b) => busy[arm].some(([x, y]) => a < y && b > x);
   for (let t = 1.2 + rnd() * 1.5; t < DUR; t += 2.6 + rnd() * 2.8) { ev.blink.push(t); if (rnd() < 0.18) ev.blink.push(t + 0.24); }
@@ -237,8 +237,33 @@ window.DOOM = function (K, opt) {
   // speed of place()/walk() moves (power3.inOut), in stage px/s: the body leans into a move and the head drags behind it
   const moveVel = t => { let v = 0; for (const [a, d, dx] of moves) if (t > a && t < a + d) { const p = (t - a) / d; v += dx * (p < 0.5 ? 12 * p * p : 3 * Math.pow(-2 * p + 2, 2)) / d; } return v; };
   const leanBase = t => val(T.lean, t) + clamp(moveVel(t) / 1000 * 2.6, -6, 6);
+  /* dance (2026-11-27, IG pinned intro): a cocky side-step strut on a beat. Each window [a, b, o]: o.bpm, o.parts
+     ('all' | 'G' = only the glitch hand keeps going), o.cut (seconds to stop: tiny = a freeze). Returns offsets, eased in/out. */
+  const DZ = { x: 0, y: 0, lean: 0, rot: 0, hy: 0, lL: 0, lR: 0, aG: 0, aC: 0, wr: 0, gk: 0 };
+  function danceAt(t) {
+    const o = Object.assign({}, DZ);
+    for (const [a, b, op] of ev.dance) {
+      const cut = op.cut || 0.25; if (t < a || t > b + cut) continue;
+      const w = Math.min(1, (t - a) / 0.25, t > b ? 1 - (t - b) / cut : 1), P = 60 / (op.bpm || 112), q = (t - a) / P;   // q = beats since start
+      const ph = q * Math.PI, sd = Math.sin(ph), bt = Math.abs(Math.sin(ph)), cnt = Math.floor(q) % 8;
+      const late = Math.sin((q - 0.5) * Math.PI);            // the glitch hand runs half a count behind
+      o.aG += w * (62 + 38 * late); o.wr += w * 16 * Math.sin((q - 0.5) * Math.PI * 2); o.gk = Math.max(o.gk, w);
+      if (op.parts === 'G') continue;
+      const fq = q % 4, flick = fq > 3 && fq < 3.9 ? Math.sin((fq - 3) / 0.9 * Math.PI) : 0;   // count 4: hair-flick head toss
+      const pq = q % 8, pop = pq > 5 && pq < 5.8 ? Math.sin((pq - 5) / 0.8 * Math.PI) : 0;      // count 6: the hip pop
+      o.x += w * 46 * Math.sin(ph / 2);                       // side-steps, one each two counts
+      o.y += w * (-10 * bt - 6 * pop);
+      o.lean += w * (6 * sd + 2.5 - 7 * pop);
+      o.rot += w * (-3 * sd - 13 * flick + 4 * pop);
+      o.hy += w * (-5 * bt);
+      o.lL += w * (Math.max(0, Math.sin(ph / 2)) * 30 - 4); o.lR += w * (-Math.max(0, -Math.sin(ph / 2)) * 30 + 4);
+      o.aC += w * (10 * Math.sin(ph + 0.6) + 6);
+    }
+    return o;
+  }
   function update(t) {
     const tg = t + T0;
+    const dz = danceAt(t);
     const f = Math.round(t * FPS), muted = ev.mute.some(([a, b]) => t >= a && t < b);
     const lv = muted ? 0 : (LV[f] || 0), av = muted ? 0 : (avg[f] || 0);
     const smile = val(T.smile, t), happy = val(T.happy, t), wide = val(T.wide, t), bounce = val(T.bounce, t);
@@ -314,6 +339,7 @@ window.DOOM = function (K, opt) {
     let jx = 0; if (sp >= 0) { jx = 3.5 * Math.sin(t * 95) * (1 - spP); rot += 2.2 * Math.sin(t * 70) * (1 - spP); }
     hy += val(T.sink, t);
     if (bounce > 0.01) { rot += bounce * (-3.5 + 2.2 * Math.sin(t * 9.5)); hy += bounce * 3 * Math.sin(t * 19); }
+    rot += dz.rot; hy += dz.hy;
     E.head.style.transform = `translate(0px,${hy.toFixed(2)}px) rotate(${rot.toFixed(3)}deg)`;
 
     // body: weight shift, lean, hop, walk cycle
@@ -323,8 +349,9 @@ window.DOOM = function (K, opt) {
       wk = Math.min(1, (t - a + 0.15) / 0.15, (b + 0.15 - t) / 0.15); step = Math.sin((t - a) * Math.PI * 2 * 1.7); }
     by -= wk * 5 * Math.abs(step); lean += wk * 1.2 * step;
     if (bounce > 0.01) by -= bounce * 7 * Math.abs(Math.sin(t * 9.5));
-    E.legL.style.transform = `rotate(${(wk * 10 * step + 0.4 * Math.sin(tg * 0.43)).toFixed(2)}deg)`;
-    E.legR.style.transform = `rotate(${(-wk * 10 * step + 0.4 * Math.sin(tg * 0.43)).toFixed(2)}deg)`;
+    lean += dz.lean; by += dz.y; jx += dz.x;
+    E.legL.style.transform = `rotate(${(dz.lL + wk * 10 * step + 0.4 * Math.sin(tg * 0.43)).toFixed(2)}deg)`;
+    E.legR.style.transform = `rotate(${(dz.lR - wk * 10 * step + 0.4 * Math.sin(tg * 0.43)).toFixed(2)}deg)`;
 
     // arms: tracks + idle drift + talk energy + walk swing + wave + cube shake
     let aC = val(T.armC, t) + 1.2 * Math.sin(tg * 0.83 + 1) + av * 3 * Math.sin(tg * 3.1) - wk * 4 * step;
@@ -332,6 +359,7 @@ window.DOOM = function (K, opt) {
     let aG = val(T.armG, t) + 1.6 * Math.sin(tg * 0.71 + 3) + wk * 9 * step;
     for (const [a, b] of ev.wave) if (t >= a && t < b) aG += 13 * Math.sin((t - a) * Math.PI * 2 * 2.4) * Math.min(1, (t - a) / 0.2, (b - t) / 0.2);
     let wr = val(T.wrist, t) + 3 * Math.sin(tg * 1.3 + 0.5) - clamp(0.4 * (val(T.armG, t) - val(T.armG, t - 0.1)), -14, 14);
+    aC += dz.aC; aG += dz.aG; wr += dz.wr;
     E.armC.style.transform = `rotate(${aC.toFixed(2)}deg)`;
     E.armG.style.transform = `rotate(${aG.toFixed(2)}deg)`;
     E.handG.style.transform = `rotate(${wr.toFixed(2)}deg)`;
@@ -398,7 +426,10 @@ window.DOOM = function (K, opt) {
     nervous:   { brow: [-6, 2], wide: 0.7, smile: -0.35 },
     fluster:   { brow: [-4, 1], blush: 1, smile: 0.5, mlids: 0.1 },
     smug:      { brow: [1, -2], skep: 0.4, mlids: 0.42, smile: 0.6 },
-    surprised: { brow: [-10, -10], wide: 1, open: 2 }
+    surprised: { brow: [-10, -10], wide: 1, open: 2 },
+    // eyes fully open but still sarcastic (stills and thumbnails: the half-lid reads as asleep there)
+    unimpressed: { skep: 0.5, wide: 1, smile: -0.15 },
+    cocky:     { brow: [1, -2], skep: 0.4, wide: 1, smile: 0.6 }
   };
   const HOLD = { angry: 3, laugh: 2.2, smile: 2.5, sad: 4, excited: 3, nervous: 2.5, fluster: 3, smug: 3, surprised: 1.6, deadpan: 3, serious: 3, neutral: 0.5 };
   const NEUTRAL = { brow: [0, 0], skep: 0, wide: 0, happy: 0, blush: 0, smile: 0, open: 0, bounce: 0, dim: 0, steam: 0, mlids: 0 };
@@ -555,6 +586,10 @@ window.DOOM = function (K, opt) {
     lean(at, deg, d) { add(T.lean, at, deg, d || 0.5); return D; },
     hop(at) { ev.hop.push(at); return D; },
     /** Walk to a spot: moves him with a step cycle (legs, bob, arm swing). */
+    /** Dance the strut from a to b: opt { bpm (112), parts: 'all' | 'G' (only the glitch hand), cut (stop time; 0.06 = freeze) }.
+     *  The glitch hand holds finger guns the whole time. */
+    dance(a, b, o) { o = o || {}; ev.dance.push([a, b, o]); ev.pose.push([a + 0.05, 'point']); if (o.restPose !== false) ev.pose.push([b + (o.cut || 0.25) + 0.05, 'rest']);
+      busy.G.push([a - 0.2, b + 0.8]); if (o.parts !== 'G') busy.C.push([a - 0.2, b + 0.8]); return D; },
     walk(where, at, d) { d = d || 1.4; D.place(where, at, d); ev.walk.push([at, at + d]); return D; },
     /** A mood: angry | laugh | smile | sad | excited | nervous | fluster | smug | surprised | deadpan | serious | neutral. */
     mood(at, name, hold) { if (!MOOD[name]) throw new Error('DOOM.mood: unknown mood ' + name); ev.moods.push([at, name, hold || HOLD[name] || 3]); return D; },
