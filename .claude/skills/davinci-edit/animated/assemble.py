@@ -3,7 +3,7 @@
   python assemble.py edited_videos/<video> 1080 v1   -> <video>/<video>-v1.mp4, <video>/extras/{chapters.txt, <video>.srt}
 
 Chapter renders already carry voice + SFX; only the music is added here (ducked against the voice stem,
--10 dB, 2.6 kHz dip, 2 s fade in / 3 s fade out), then loudnorm to -14 LUFS, -1.5 dBTP.
+-10 dB, 2.6 kHz dip, 2 s fade in / 3 s fade out), optional ambience beds from build/amb.json, then loudnorm to -14 LUFS, -1.5 dBTP.
 """
 import json, os, subprocess, sys
 V = os.path.abspath(sys.argv[1]); res, tag = sys.argv[2], sys.argv[3]; name = os.path.basename(V)
@@ -20,6 +20,21 @@ key = os.path.join(tmp, 'voice-key.wav')
 ins = sum([['-i', os.path.join(B, f'ch{c["n"]}', 'voice.wav')] for c in CH], [])
 run('ffmpeg', '-v', 'error', '-y', *ins, '-filter_complex', ''.join(f'[{i}:a]' for i in range(len(CH))) + f'concat=n={len(CH)}:v=0:a=1[o]', '-map', '[o]', '-ar', '48000', key)
 out = os.path.join(V, f'{name}-{tag}.mp4')
+# Ambience beds: build/amb.json = [[start_s, end_s, "amb-diner.mp3", vol], ...] in global time. Each bed loops,
+# fades 0.8 s in/out, ducks under the voice, and is mixed into the chapter audio before levelling.
+ambf = os.path.join(B, 'amb.json')
+beds = json.load(open(ambf)) if os.path.exists(ambf) else []
+if beds:
+    SFXD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shared', 'sfx')
+    ins = ['-i', joined, '-i', key] + sum([['-stream_loop', '-1', '-i', os.path.join(SFXD, f)] for _, _, f, _ in beds], [])
+    fc = ''.join(f'[{i + 2}:a]atrim=0:{b - a:.3f},asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo,'
+                 f'afade=t=in:d=0.8,afade=t=out:st={max(0, b - a - 0.8):.3f}:d=0.8,volume={v},adelay={int(a * 1000)}:all=1[b{i}];'
+                 for i, (a, b, f, v) in enumerate(beds))
+    fc += ''.join(f'[b{i}]' for i in range(len(beds))) + f'amix=inputs={len(beds)}:duration=longest:normalize=0,apad=whole_dur={T:.3f},atrim=0:{T:.3f}[bd];'
+    fc += '[bd][1:a]sidechaincompress=threshold=0.03:ratio=4:attack=30:release=500[bdk];[0:a][bdk]amix=inputs=2:duration=first:normalize=0[a]'
+    withamb = os.path.join(tmp, 'joined-amb.mkv')
+    run('ffmpeg', '-v', 'error', '-y', *ins, '-filter_complex', fc, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'pcm_s16le', withamb)
+    joined = withamb
 if not cfg.get('music'):   # "music": null in plan.json = no bed (Zeroday Transmissions from Ep 2: voice + SFX only)
     run('ffmpeg', '-v', 'error', '-y', '-i', joined, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-map', '0:v', '-map', '0:a', '-c:v', 'copy',
         '-c:a', 'aac', '-b:a', '320k', '-ar', '48000', '-movflags', '+faststart', out)

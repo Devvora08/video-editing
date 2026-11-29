@@ -296,3 +296,50 @@ Demo and stills: `edited_videos/_style_upgrade_test` (ch1 after, ch2 before, ch3
   `ST.people` breathe and shift their weight (`idle: false` to stop one). Rule: every set has 3+ kinds of loop (check with
   `ST.loops(name)`) and the camera never sits still, so no frame is ever frozen.
 - **Whip blur**: `in: 'wipe'` shots get horizontal motion blur that follows the pan speed (~26 px at the peak).
+
+### Ep 3 additions (2026-11-27): real people, 23 new worlds, a camera that never shows the edge
+- **Real people as caricatures**: `ST.celeb(group, 'sam'|'jensen'|'dario'|'satya', {x, y, s, pose, mood, talk})` draws a
+  flat-vector caricature recognisable from hair, clothes and one prop (Sam: tousled hair, sage crewneck, wide eyes;
+  Jensen: swept grey-black hair, black leather jacket; Dario: dark curls, glasses, collar under a blue jumper;
+  Satya: close crop, beard, glasses, zip top). New `person()` options: hairStyle `tousled|swept|curly|crop`, `beard`,
+  `eyes: 'wide'`, `jacket: 'leather'|'crew'|'zip'|'collar'`. Rules: never photoreal; they only act out things they
+  really did; quote cards carry real, sourced quotes only; jokes are Zeroday's; scandals get a neutral, dated news card
+  with the source and nobody else involved is drawn. Add new people to `CELEB` in sets.js. Name-tag each one the
+  first time they appear (`E.tag` in Ep 3's theme.js: role + name).
+- **New sets (all 300+ shapes unless noted, light profiles in `LIGHTS`)**: dorm, living, racetrack, courtroom,
+  highstreet (R.signs), goldtown / goldtownNight (R.sign, R.door), keynote (R.screen), lobby (revolving door, `zrev`),
+  desert (cranes), trading (R.tank, ticker), restaurant (R.table), lemonade (R.stand), casino (R.table), vault,
+  party (R.table), amusement (ferris wheel), raincity (R.billboard, rain), exchange (R.bell, lightning), hallway
+  (three numbered doors R.doors, the hub for "three futures"), office2000 (R.wall), fibre (underground cutaway,
+  R.cable), darkfield, parade (R.signs). Thin ones (~290): lobby, hallway, fibre. Contact sheet:
+  `edited_videos/_ep03_sets_test` (rebuild with mk.py, snapshot every 1.2 s).
+- **New loops**: `zrain` (falling streaks), `zconf` (confetti), `zjig` (crowd heads bob), `zlaser` (sweeping beams),
+  `zrev` (revolving door panels), `zcar` (traffic crossing), `zfw` (ferris-wheel cabins). Helpers: `crowd()`, `rain()`,
+  `confetti()`, `skyline()`, `win()` (now clips its view to the frame), `lamppost()`, `awning()`, `balloon()`, `tree()`,
+  `planks()`, `sign()`, `bulbs()`, `laser()`, `car()`, `crt()`, `slot()`, `door()`. `B().cp(x, y, w, h)` = a clipPath.
+- **FLOW camera clamp**: shots can no longer pan past the frame's edge; any centre point is clamped for the zoom.
+- **Lab overlays that ride the camera**: `Z.group(K.$('#lab'))` puts props, tags, the comment counter and Gerald inside
+  #lab so world-shot camera moves carry them; root `Z.scene` items stay put (use them only on still lab shots).
+  The recap `<video>` sits outside #lab, so the recap shot uses `cam: 'still'`.
+- `L.dim(at, to)`: `to` is the darkness (0 = normal, 1 = black). Restore with `L.dim(at, 0)`.
+- Icons that exist in theme.js: robot, bag, server, phone, cal, bubble, doc, chart, gauge, coin, scale, play, person,
+  cake, soup, news, receipt... (no `chat`). A missing icon throws and freezes the whole chapter: run
+  `npx hyperframes validate` on every chapter before snapshotting.
+- **Aired sets** (don't reuse as explainer scenes): Ep 2: office, street, home, stage. Ep 3: every new set above plus
+  cafe, boardroom, classroom, factory, sciencelab, newsroom, servers, airport, study, engineroom, loft, rooftop.
+  Still unaired: space, museum (has Ep 2's chatbot case baked in).
+
+### Sound design (from Ep 4, 2026-11-29): people in the room, not just his voice
+Viewer feedback: "it's always just Dr. Zeroday's voice". With no music, the old 19 UI sounds (whoosh/pop/chime at 0.3)
+vanish after loudnorm. From Ep 4 every episode uses the generated library (`animated/sfx_gen.py`, ElevenLabs Sound
+Effects; list + suggested volumes in `shared/sfx/LIBRARY.md`):
+- **Reactions** (`crowd-gasp`, `-ooh`, `-aww`, `-laugh`, `-applause`, `-cheer`, `-boo`, `-groan`, `-wince`, `-whoa`, `-murmur`)
+  on reveals, punchlines and shocks: 1-3 per minute, never under his words' key syllable; put them in the gap after a line.
+- **Stings** (`sting-dun/boom/triumph/sly/wonder/sad-piano`, `bass-drop`, `tension-drone`, `drumroll`, `heartbeat`,
+  `record-scratch`, `clock-tick-fast`, `gavel`, `stamp-thud`) on story turns; **foley** for what's on screen.
+- Volumes 0.4-0.6 (the LIBRARY.md column), not 0.3. mk.py lets `crowd-/sting-/tension-...` sounds run up to 5 s (others 2.2 s).
+- **Ambience beds** per set: `build/amb.json` = `[[global_start, global_end, "amb-diner.mp3", 0.12], ...]`; assemble.py loops,
+  fades and ducks them under the voice. One bed per environment, change it on every set change.
+- Script beats carry `SFX:` cues in their visual notes; follow them.
+- Generating more: add to `LIB` in sfx_gen.py and run it (skips existing files). The API key needs the
+  **Sound Effects** permission (it only had Text to Speech + Voices on 2026-11-29).

@@ -55,10 +55,12 @@ if DOOM:
     wf = os.path.join(d, 'words.json')   # mouth shapes from the words (visemes.py); falls back to loudness-only shapes without words
     vis = visemes(json.load(open(wf, encoding='utf-8')), len(env), 30, env) if os.path.exists(wf) else ''
     doom_tags = f'<script>window.DOOM_MOUTH = {json.dumps(env, separators=(",", ":"))}; window.DOOM_VIS = {json.dumps(vis)}; window.DOOM_MOODS = {json.dumps(moods)};</script>\n<script src="doom.js"></script>'
+LONG_SFX = ('crowd-', 'sting-', 'tension-', 'drumroll', 'heartbeat', 'clock-', 'thunder', 'wave-', 'jet-', 'pingpong', 'toilet', 'coffee', 'bass-drop')
 def sdur(f): return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', os.path.join(d, 'sfx', f)]).decode())
 aud = [f'<audio id="vo" src="voice.wav" data-start="0" data-duration="{dur:.3f}" data-track-index="10" data-volume="1"></audio>']
 for i, (t, f, v) in enumerate(sorted(sfx)):   # every sound on its own track; long ones capped
-    L = cache.setdefault(f, sdur(f)); L = min(L, 1.6 if 'riser' in f else 2.2, dur - t)
+    L = cache.setdefault(f, sdur(f))   # crowd reactions and stings need their tails; other sounds stay short
+    L = min(L, 1.6 if 'riser' in f else 5.0 if f.startswith(LONG_SFX) else 2.2, dur - t)
     aud.append(f'<audio id="sfx-{i}" src="sfx/{f}" data-start="{t:.3f}" data-duration="{L:.3f}" data-track-index="{40 + i}" data-volume="{v:.3f}"></audio>')
 html = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8" />
