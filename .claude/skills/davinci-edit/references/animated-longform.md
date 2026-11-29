@@ -343,3 +343,18 @@ Effects; list + suggested volumes in `shared/sfx/LIBRARY.md`):
 - Script beats carry `SFX:` cues in their visual notes; follow them.
 - Generating more: add to `LIB` in sfx_gen.py and run it (skips existing files). The API key needs the
   **Sound Effects** permission (it only had Text to Speech + Voices on 2026-11-29).
+
+### Ep 4 additions (2026-11-29): lab-less character study, word-text cues, DM Sans fix
+- **Format**: no lab, no recap; Zeroday stays CORNER over full sets the whole episode (spot `hero` {x: 640, scale: 0.6} for his
+  intro/aside lines). Pages: `edited_videos/ep04_jensen_huang/_work/build/ch*/page.html`; helpers `EP4` in that build's theme.js
+  (`X.ww(beat, 'word', nth)` = time of a word by its text, year badges, calendars, counters, hourglass, self-drawing lines, flash, hush, news cards).
+- **Cues by text**: SFX offsets can be `"w:token"`, `"w:token#1"`, `"w:token+0.3"` (beats.json now has `txt`). Pages may declare
+  `const AMB = [[t0, t1, "amb-x.mp3", vol]]` in chapter time; assemble.py collects them. Put a quiet bed under title cards or
+  silencedetect flags a 2.4 s gap.
+- **Fonts**: the DMSans-*.woff2 files hold almost no glyphs; any `font: ... 'DM Sans'` without a fallback rendered serif (Ep 3 shipped
+  that way). lib.css now maps "DM Sans" to Geist.
+- **Aired in Ep 4** (don't reuse as explainer scenes): arrivals, reformbath, diner93, taiwan60, canal, tacoma, kentucky, dorm70, tobacco,
+  corridor70, oregon, kitchen70, gym, dinerKitchen, eelab, chipoffice, vcoffice, pcstore, tokyoroom, nightoffice, lanparty, living01,
+  unilab, gameshop, crashfloor, lonelyroad, toronto, sfloft, port, arena, castle, tattoo, lecture, stormcliff, hqdawn, kyspring.
+- **9:16 reel from a long-form chapter**: re-render the chapter with `#sub{display:none}`, then `compose_reel.py` (in the Ep 4 folder):
+  blurred fill, full 16:9 frame at y 560, hook title, word-highlight captions, audio from the final mix.
