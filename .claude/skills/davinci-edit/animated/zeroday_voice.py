@@ -32,7 +32,7 @@ TAGS = {"Last week's smartest model ever?": '[sarcastic]', 'Right. Introductions
 
 def say(line):
     s = line
-    for a, b in SAY: s = re.sub(a, b, s)
+    for a, b in SAY + [tuple(x) for x in script.get('say', [])]: s = re.sub(a, b, s)   # script_final.json 'say': per-episode fixes
     for k, tag in TAGS.items():
         if line.startswith(k): s = tag + ' ' + s
     return s

@@ -47,6 +47,8 @@ window.SETS = function (K, opt) {
       tousled: `<path d="M-45,-314 Q-52,-366 -12,-375 Q30,-384 47,-350 Q51,-332 45,-314 Q38,-338 24,-336 Q12,-352 -2,-340 Q-18,-352 -30,-334 Q-40,-334 -45,-314 Z" fill="${hair}" ${S}/><path d="M-8,-372 q8,-18 20,-8 M12,-377 q12,-12 20,2 M-30,-366 q-2,-14 10,-14" fill="none" stroke="${hair}" stroke-width="7" stroke-linecap="round"/>`,
       swept: `<path d="M-45,-316 Q-52,-372 -6,-388 Q46,-396 52,-346 Q53,-330 46,-316 Q44,-350 16,-364 Q-16,-370 -40,-342 Z" fill="${hair}" ${S}/><path d="M-30,-364 Q4,-388 42,-364 M-22,-356 Q10,-380 46,-350 M-36,-350 Q-10,-372 22,-372" fill="none" stroke="#b8b8c2" stroke-width="3.5" stroke-linecap="round" opacity=".9"/>`,
       curly: [[-44, -322], [-46, -342], [-38, -360], [-24, -372], [-6, -378], [12, -376], [28, -368], [40, -354], [46, -334], [-30, -350], [-12, -362], [6, -362], [24, -352]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="13" fill="${hair}" ${S} stroke-width="3"/>`).join('') + `<path d="M-30,-362 q6,-6 10,2 M0,-370 q6,-6 10,2 M24,-362 q6,-6 10,2" fill="none" stroke="#5a4636" stroke-width="2.5"/>`,
+      bowl: `<path d="M-47,-300 Q-52,-380 0,-381 Q52,-380 47,-300 L41,-300 Q40,-330 22,-332 L-22,-332 Q-40,-330 -41,-300 Z" fill="${hair}" ${S}/>`,
+      part: `<path d="M-45,-314 Q-50,-376 0,-380 Q50,-376 45,-314 Q42,-348 14,-356 Q-18,-350 -45,-314 Z" fill="${hair}" ${S}/><path d="M-14,-376 Q-18,-360 -16,-348" stroke="${dkP(hair, 0.4)}" stroke-width="3" fill="none"/>`,
       crop: `<path d="M-43,-322 Q-42,-364 0,-366 Q42,-364 43,-322 Q34,-346 0,-348 Q-34,-346 -43,-322 Z" fill="${hair}" ${S}/>`
     }[o.hairStyle] || '';
     const beard = o.beard ? `<path d="M-40,-312 Q-40,-272 0,-266 Q40,-272 40,-312 Q34,-288 14,-284 Q0,-300 -14,-284 Q-34,-288 -40,-312 Z" fill="${o.beard}" ${S} stroke-width="3"/>` : '';
@@ -54,10 +56,14 @@ window.SETS = function (K, opt) {
     const jacket = o.jacket === 'leather' ? `<path d="M-28,-276 L-6,-206 L-18,-150 M28,-276 L6,-206 L18,-150" fill="none" stroke="#4a4a56" stroke-width="7" stroke-linejoin="round"/><path d="M-6,-206 L0,-200 L6,-206" fill="#141418"/><rect x="-46" y="-256" width="10" height="70" rx="5" fill="#fff" opacity=".14"/><rect x="30" y="-246" width="6" height="40" rx="3" fill="#fff" opacity=".1"/><rect x="-18" y="-276" width="36" height="40" rx="6" fill="#26262c"/>`
       : o.jacket === 'crew' ? `<path d="M-22,-276 Q0,-258 22,-276" fill="none" stroke="${dkP(top)}" stroke-width="6" stroke-linecap="round"/>`
       : o.jacket === 'zip' ? `<path d="M-20,-278 L0,-258 L20,-278" fill="none" stroke="${dkP(top)}" stroke-width="6"/><path d="M0,-258 V-140" stroke="#c9ccd6" stroke-width="3"/><rect x="-4" y="-246" width="8" height="12" rx="2" fill="#c9ccd6"/>`
+      : o.jacket === 'apron' ? `<path d="M-36,-250 H36 V-130 H-36 Z" fill="#fffaf0" ${S} stroke-width="3"/><path d="M-36,-250 L-46,-276 M36,-250 L46,-276" stroke="#fffaf0" stroke-width="6"/><rect x="-20" y="-200" width="40" height="24" rx="4" fill="#e8e2d0"/>`
+      : o.jacket === 'tape' ? `<path d="M-60,-232 L-44,-238 M-62,-210 L-46,-214 M48,-228 L64,-232" stroke="#e8e2d0" stroke-width="8" stroke-linecap="round"/><path d="M-22,-276 Q0,-262 22,-276" fill="none" stroke="${dkP(top)}" stroke-width="5"/>`
       : o.jacket === 'collar' ? `<path d="M-24,-278 L-4,-256 L-14,-246 Z M24,-278 L4,-256 L14,-246 Z" fill="#eef2f8" ${S} stroke-width="2.5"/>` : '';
     const prop = o.prop === 'phone' || o.pose === 'phone' ? `<rect x="10" y="-236" width="34" height="56" rx="6" fill="${INK}"/><rect x="14" y="-230" width="26" height="42" rx="3" fill="#9BD8FF"/>` :
       o.prop === 'monocle' ? `<circle cx="14" cy="-318" r="12" fill="none" stroke="${INK}" stroke-width="3"/><path d="M26,-316 L30,-280" stroke="${INK}" stroke-width="2"/>` :
       o.prop === 'glasses' ? `<circle cx="-14" cy="-318" r="11" fill="none" stroke="${INK}" stroke-width="3"/><circle cx="14" cy="-318" r="11" fill="none" stroke="${INK}" stroke-width="3"/><path d="M-3,-318 H3" stroke="${INK}" stroke-width="3"/>` :
+      o.prop === 'rect' ? `<rect x="-33" y="-330" width="28" height="22" rx="5" fill="#2b2b3a" fill-opacity=".55" stroke="${INK}" stroke-width="4"/><rect x="5" y="-330" width="28" height="22" rx="5" fill="#2b2b3a" fill-opacity=".55" stroke="${INK}" stroke-width="4"/><path d="M-5,-320 H5 M-33,-322 H-44 M33,-322 H44" stroke="${INK}" stroke-width="4"/><path d="M-28,-326 L-20,-314" stroke="#fff" stroke-width="2.5" opacity=".5"/>` :
+      o.prop === 'big' ? `<rect x="-36" y="-334" width="32" height="30" rx="10" fill="#fff" fill-opacity=".18" stroke="${INK}" stroke-width="4"/><rect x="4" y="-334" width="32" height="30" rx="10" fill="#fff" fill-opacity=".18" stroke="${INK}" stroke-width="4"/><path d="M-4,-322 H4" stroke="${INK}" stroke-width="4"/>` :
       o.prop === 'suit' ? `<path d="M-30,-268 L0,-212 L30,-268" fill="#fff" ${S} stroke-width="3"/><path d="M0,-252 L-7,-226 L0,-196 L7,-226 Z" fill="#c9544b" ${S} stroke-width="2.5"/>` : '';
     return `<g transform="translate(${o.x},${o.y}) scale(${o.s})">
       <rect x="-40" y="-152" width="32" height="150" rx="10" fill="${pants}" ${S}/><rect x="8" y="-152" width="32" height="150" rx="10" fill="${pants}" ${S}/>
@@ -865,8 +871,24 @@ window.SETS = function (K, opt) {
      New loops: zrain (falling streaks), zconf (confetti), zjig (crowd heads bob), zlaser (sweeping beams), zrev (revolving door). ---------- */
   const CELEB = {
     sam: { skin: '#F2C9A5', hair: '#6b4a2e', hairStyle: 'tousled', top: '#7d8b74', jacket: 'crew', pants: '#3b4256', eyes: 'wide', mood: 'smile', seed: 41 },
-    jensen: { skin: '#E3B48C', hair: '#4a4a52', hairStyle: 'swept', top: '#1b1b20', jacket: 'leather', pants: '#1f2430', mood: 'grin', seed: 42 },
+    jensen: { skin: '#E3B48C', hair: '#c4c6ce', hairStyle: 'swept', top: '#1b1b20', jacket: 'leather', pants: '#1f2430', prop: 'rect', mood: 'grin', seed: 42 },
     dario: { skin: '#F2C9A5', hair: '#2b2118', hairStyle: 'curly', top: '#3d5a8a', jacket: 'collar', pants: '#2f3b52', prop: 'glasses', mood: 'neutral', seed: 43 },
+    // Ep 4 (Jensen character study): Jensen at six ages + the people in his story. Our own design (silver swept hair, rectangular dark glasses, leather jacket).
+    jensen9: { skin: '#E3B48C', hair: '#16161c', hairStyle: 'bowl', top: '#e85d4a', jacket: 'crew', pants: '#2f4a6b', mood: 'neutral', seed: 50 },
+    jensen15: { skin: '#E3B48C', hair: '#16161c', hairStyle: 'part', top: '#f2d24b', jacket: 'crew', pants: '#3b4256', prop: 'big', mood: 'smile', seed: 51 },
+    jensen20: { skin: '#E3B48C', hair: '#16161c', hairStyle: 'part', top: '#5a7a9a', jacket: 'collar', pants: '#3b4256', prop: 'big', mood: 'smile', seed: 52 },
+    jensen30: { skin: '#E3B48C', hair: '#1d1d24', hairStyle: 'part', top: '#3f6a9a', jacket: 'collar', pants: '#2b2f3a', prop: 'big', mood: 'grin', seed: 53 },
+    jensen45: { skin: '#E3B48C', hair: '#4a4a52', hairStyle: 'swept', top: '#1b1b20', jacket: 'leather', pants: '#1f2430', prop: 'rect', mood: 'smile', seed: 54 },
+    jensen60: { skin: '#E3B48C', hair: '#c4c6ce', hairStyle: 'swept', top: '#1b1b20', jacket: 'leather', pants: '#1f2430', prop: 'rect', mood: 'grin', seed: 42 },
+    lori: { skin: '#F2C9A5', hair: '#7a4a2a', hairStyle: 'long', top: '#ff7eb6', jacket: 'crew', pants: '#3b4256', mood: 'smile', seed: 55 },
+    chris: { skin: '#F2C9A5', hair: '#6b4a2e', hairStyle: 'short', beard: '#6b4a2e', top: '#3fa86a', jacket: 'collar', pants: '#3b4256', mood: 'smile', seed: 56 },
+    curtis: { skin: '#F2C9A5', hair: '#5a4a3a', hairStyle: 'part', top: '#8e6bd6', jacket: 'crew', pants: '#3b4256', prop: 'glasses', mood: 'neutral', seed: 57 },
+    valentine: { skin: '#F2C9A5', hair: '#e8e8ee', hairStyle: 'short', top: '#2b3142', pants: '#2b3142', prop: 'suit', mood: 'neutral', seed: 58 },
+    irimajiri: { skin: '#E3B48C', hair: '#8c8c94', hairStyle: 'part', top: '#3b4256', pants: '#2b3142', prop: 'suit', mood: 'neutral', seed: 59 },
+    roommate: { skin: '#E0A982', hair: '#5a3a22', hairStyle: 'crop', top: '#e8e2d0', jacket: 'tape', pants: '#3b4256', mood: 'frown', seed: 60 },
+    alex: { skin: '#F2C9A5', hair: '#5a3a22', hairStyle: 'short', top: '#3f6a8a', jacket: 'crew', pants: '#3b4256', mood: 'smile', seed: 61 },
+    ilya: { skin: '#F2C9A5', hair: '#2b2118', hairStyle: 'bald', top: '#2b2b3a', jacket: 'crew', pants: '#3b4256', mood: 'neutral', seed: 62 },
+    geoff: { skin: '#F2C9A5', hair: '#e8e8ee', hairStyle: 'bald', top: '#8a6a4a', jacket: 'collar', pants: '#3b4256', prop: 'glasses', mood: 'smile', seed: 63 },
     satya: { skin: '#B57F55', hair: '#2a2622', hairStyle: 'crop', beard: '#3a332e', top: '#2f3b52', jacket: 'zip', pants: '#3b4256', prop: 'glasses', mood: 'smile', seed: 44 }
   };
   const SKN = ['#F2C9A5', '#E0A982', '#C68A62', '#9C6644', '#6F4A33'], HRN = ['#2b2118', '#5a3a22', '#b8862f', '#1a1a1a', '#8c8c8c', '#a3472a'];
@@ -1291,6 +1313,490 @@ window.SETS = function (K, opt) {
       return { back: b.svg(back), front: f.svg(front), R: { signs: [190, 580, 960, 1340, 1730].map(x => [x, 500]), sky: [400, 160, 1120, 400] } };
     }
   });
+  /* ---------- Ep 4 worlds (2026-11-29, Jensen Huang character study): 35 new sets for a life story, 1960s -> 2026.
+     No lab in this episode; Zeroday narrates from the bottom-right corner, so keep x > 1600, y > 560 calm-ish (no key props there).
+     New helpers: tube (flickering tube light), booth (diner booth), crate, hill, pine, lantern, boat, plane, ship, crane2, tome. ---------- */
+  const tube = (b, x, y, w, i) => glow(b, x + w / 2, y + 30, w * 0.7, '#e8fff8', 0.32) + rc(x, y, w, 14, '#d8e8e4', 7) + rc(x + 6, y + 3, w - 12, 8, '#f4fffb', 4) + `<rect class="zflk" data-i="${i}" x="0" y="0" width="1920" height="1080" fill="#000" opacity="0"/>`;
+  const booth = (x, y, c, s) => `<g transform="translate(${x},${y}) scale(${s || 1})">${rc(-150, -230, 50, 230, dk(c, 0.2), 14)}${rc(-150, -230, 50, 200, c, 14)}${hi(-140, -220, 10, 150, 0.25, 5)}${rc(-150, -70, 120, 60, c, 12)}${rc(100, -230, 50, 230, dk(c, 0.2), 14)}${rc(100, -230, 50, 200, c, 14)}${rc(30, -70, 120, 60, c, 12)}${[0, 1, 2, 3].map(k => rc(-146, -210 + k * 44, 42, 4, dk(c, 0.25), 2)).join('')}${[0, 1, 2, 3].map(k => rc(104, -210 + k * 44, 42, 4, dk(c, 0.25), 2)).join('')}</g>`;
+  const crate = (x, y, w, h, c, t) => blk(x, y, w, h, c, 4) + `<path d="M${x} ${y} L${x + w} ${y + h} M${x + w} ${y} L${x} ${y + h}" stroke="${dk(c, 0.25)}" stroke-width="5"/>` + rc(x, y, w, 8, dk(c, 0.2)) + (t ? `<text x="${x + w / 2}" y="${y + h / 2 + 8}" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="${Math.min(26, w / 5)}" fill="#fff8e6">${t}</text>` : '');
+  const hill = (b, y, h, c1, c2, seed, amp) => { let d = `M0 ${y}`; for (let k = 0; k <= 12; k++) d += ` Q${k * 160 + 80} ${y - h * (0.5 + hash(seed + k) * (amp || 0.8))} ${k * 160 + 160} ${y - h * 0.3 * hash(seed + k * 3)}`; return `<path d="${d} V1080 H0 Z" fill="${b.lg([[0, c1], [1, c2]])}"/>`; };
+  const pine = (x, y, s, c, i) => `<g transform="translate(${x},${y}) scale(${s || 1})">${rc(-8, -40, 16, 40, '#5a3a22')}<g class="zsway" data-i="${i || 3}">${[0, 1, 2].map(k => `<path d="M${-60 + k * 12} ${-40 - k * 50} L0 ${-140 - k * 50} L${60 - k * 12} ${-40 - k * 50} Z" fill="${k % 2 ? dk(c, 0.1) : c}"/>`).join('')}<path d="M0 -240 L-14 -200 L0 -206 Z" fill="#fff" opacity=".18"/></g></g>`;
+  const lantern = (x, y, c, i) => pend(x, y - 40, 5, i, `<line x1="${x}" y1="${y - 40}" x2="${x}" y2="${y - 14}" stroke="#3a2a22" stroke-width="3"/><ellipse cx="${x}" cy="${y + 10}" rx="24" ry="30" fill="${c}"/><ellipse cx="${x}" cy="${y + 10}" rx="24" ry="30" fill="#ffe9a0" opacity=".3"/>${rc(x - 12, y - 22, 24, 8, '#3a2a22', 2)}${rc(x - 12, y + 38, 24, 6, '#3a2a22', 2)}<path d="M${x - 10} ${y - 4} Q${x - 14} ${y + 10} ${x - 10} ${y + 26}" stroke="#fff" stroke-width="3" opacity=".4" fill="none"/>`);
+  const boat = (x, y, c, s, i) => `<g transform="translate(${x},${y}) scale(${s || 1})"><g class="zbob" data-i="${i}"><path d="M-160 -20 Q0 40 170 -40 L150 0 Q0 50 -150 10 Z" fill="${c}"/><path d="M-150 -6 Q0 46 160 -30" fill="none" stroke="${dk(c, 0.3)}" stroke-width="6"/>${rc(-40, -70, 80, 40, '#f2d24b', 6)}${rc(-30, -62, 26, 20, '#9fe0ff', 3)}<path d="M170 -40 L190 -70" stroke="${dk(c, 0.3)}" stroke-width="6"/></g></g>`;
+  const plane = (x, y, s, c) => `<g transform="translate(${x},${y}) scale(${s || 1})"><path d="M-260 0 Q-250 -40 -150 -40 H220 Q280 -30 280 0 Q280 26 220 30 H-150 Q-250 30 -260 0 Z" fill="${c || '#eef2f8'}"/><path d="M-200 -40 L-250 -130 H-200 L-120 -40 Z" fill="#e85d4a"/><path d="M-40 10 L-140 120 H-80 L60 10 Z" fill="${dk(c || '#eef2f8', 0.12)}"/>${Array.from({ length: 12 }, (_, k) => `<circle cx="${-120 + k * 26}" cy="-12" r="7" fill="#2f6f8f"/>`).join('')}<path d="M220 -34 Q260 -30 266 -10 H230 Z" fill="#2f6f8f"/>${rc(-150, 4, 370, 6, '#e85d4a')}${hi(-120, -34, 260, 5, 0.4)}</g>`;
+  const ship = (x, y, s, c, i) => `<g transform="translate(${x},${y}) scale(${s || 1})"><g class="zbob" data-i="${i}"><path d="M-380 -60 H380 L330 40 H-340 Z" fill="${c}"/>${rc(-380, -60, 760, 16, dk(c, 0.3))}${Array.from({ length: 18 }, (_, k) => crate(-350 + (k % 9) * 76, -130 - Math.floor(k / 9) * 64, 70, 60, ['#e85d4a', '#3f8fd6', '#3ccf7e', '#ffb020', '#8e6bd6'][(k * 3 + i) % 5])).join('')}${rc(250, -230, 90, 170, '#eef2f8', 6)}${[0, 1, 2].map(k => rc(262, -214 + k * 40, 66, 18, '#9fe0ff', 3)).join('')}${rc(286, -280, 18, 50, '#e85d4a')}</g></g>`;
+  const crane2 = (x, y, c, i) => `<g transform="translate(${x},${y})">${rc(-20, -520, 40, 520, c)}${Array.from({ length: 12 }, (_, k) => `<path d="M-20 ${-40 * k} L20 ${-40 * k - 40}" stroke="${dk(c, 0.3)}" stroke-width="4"/>`).join('')}${rc(-300, -560, 520, 36, c)}${Array.from({ length: 12 }, (_, k) => `<path d="M${-300 + k * 43} -560 L${-278 + k * 43} -524" stroke="${dk(c, 0.3)}" stroke-width="4"/>`).join('')}${rc(140, -600, 80, 50, dk(c, 0.15), 4)}${pend(-200, -524, 4, i, `<line x1="-200" y1="-524" x2="-200" y2="-300" stroke="#2b2b3a" stroke-width="4"/>${crate(-250, -300, 100, 70, '#3ccf7e', '')}`)}</g>`;
+  const tome = (x, y, w, h, c) => blk(x, y, w, h, c, 4) + rc(x + 6, y + h - 14, w - 12, 8, '#fffaf0', 2) + rc(x + w * 0.2, y + h * 0.25, w * 0.6, 6, lt(c, 0.5), 3);
+  const chipG = (x, y, s, c, i) => `<g transform="translate(${x},${y}) scale(${s || 1})"><g class="zbob" data-i="${i || 1}">${glow({ rg: () => 'none' }, 0, 0, 0, c)}${rc(-50, -50, 100, 100, c || '#3ccf7e', 12)}${rc(-28, -28, 56, 56, '#121016', 6)}${rc(-18, -18, 16, 16, '#7fe8da', 2)}${[-30, -10, 10, 30].map(v => `<path d="M${v} -66 V-50 M${v} 50 V66 M-66 ${v} H-50 M50 ${v} H66" stroke="#c9a24a" stroke-width="7"/>`).join('')}${hi(-42, -44, 40, 6, 0.35)}</g></g>`;
+  const fridgeHum = (x, y) => `<g transform="translate(${x},${y})">${blk(-50, -200, 100, 200, '#dfe6ea', 10)}${rc(-50, -130, 100, 4, '#aeb8c0')}${rc(30, -186, 6, 40, '#8a96a0', 3)}${rc(30, -114, 6, 50, '#8a96a0', 3)}</g>`;
+  const neon = (x, y, t, c, fs, i) => `<g class="zglow" data-i="${i || 3}"><text x="${x}" y="${y}" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="${fs}" fill="none" stroke="${c}" stroke-width="10" opacity=".35">${t}</text><text x="${x}" y="${y}" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="${fs}" fill="#fff" stroke="${c}" stroke-width="3">${t}</text></g>`;
+  const people4 = (n, seed, x0, x1, y, sc, pal) => Array.from({ length: n }, (_, k) => person({ x: x0 + (x1 - x0) * (n === 1 ? 0.5 : k / (n - 1)), y, s: sc, seed: seed + k, pose: ['stand', 'phone', 'stand', 'wave', 'shrug'][(seed + k) % 5], hairStyle: ['short', 'long', 'bun', 'cap', 'short', 'bald'][(seed + k * 3) % 6], top: pal ? pal[k % pal.length] : undefined })).map((p, k) => `<g class="zidle" data-i="${(seed + k) % 17}" style="transform-origin:${(x0 + (x1 - x0) * (n === 1 ? 0.5 : k / (n - 1))).toFixed(0)}px ${y}px">${p}</g>`).join('');
+
+  Object.assign(SETSDEF, {
+    /* 1973 airport arrivals hall at night: rain on the glass wall, split-flap board, baggage belt, people waiting */
+    arrivals() {
+      const b = B(), f = B(), fl = 720;
+      const back = `<rect width="1920" height="${fl}" fill="${b.lg([[0, '#0f1630'], [1, '#2a3560']])}"/>
+        ${win(b, 80, 60, 1760, 400, [[0, '#0a0f24'], [1, '#1d2a4a']], '#3a4466', skyline(460, 70, '#121a34', '#ffd36b', 13, 0.6, 18) + plane(1300, 360, 0.7, '#dfe6ee') + rain(120, 4, 80, 60, 1760, 400, '#9fc8ff', 800) + Array.from({ length: 20 }, (_, k) => `<circle class="zbl" cx="${100 + k * 90}" cy="${430 + (k % 3) * 6}" r="5" fill="${k % 2 ? '#ffd36b' : '#ff6b5a'}"/>`).join(''))}
+        ${Array.from({ length: 9 }, (_, k) => rc(80 + k * 220, 60, 12, 400, '#3a4466')).join('')}
+        ${rc(560, 470, 800, 150, '#141826', 10)}${rc(574, 484, 772, 30, '#2b3142', 4)}<text x="960" y="508" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="22" fill="#ffd84a">ARRIVALS</text>
+        ${[0, 1, 2].map(r => Array.from({ length: 22 }, (_, k) => `${rc(580 + k * 34, 524 + r * 30, 30, 26, '#1d2233', 3)}<text class="zflap" data-ch="${'TPE 1730 LANDED SEA00'.charAt((k + r * 5) % 21)}" x="${595 + k * 34}" y="${544 + r * 30}" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="18" fill="#f4efe4">${'TPE 1730 LANDED SEA00'.charAt((k + r * 5) % 21)}</text>`).join('')).join('')}
+        ${tiles(fl, 7, 14, '#c9b28a', '#b49c74', 960)}
+        ${rc(0, fl - 20, 1920, 20, '#5a4a3a')}${[300, 960, 1620].map(x => tube(b, x - 140, 30, 280, x % 7)).join('')}
+        <g>${rc(200, 760, 700, 60, '#4a4f5e', 26)}${rc(210, 766, 680, 20, '#6a7080', 10)}${Array.from({ length: 16 }, (_, k) => rc(220 + k * 42, 788, 34, 22, '#3a3f4e', 4)).join('')}${suitcase(330, 770, '#e85d4a', 0.8)}${suitcase(520, 770, '#3f8fd6', 0.7)}${suitcase(760, 770, '#f2d24b', 0.75)}</g>
+        ${people4(5, 140, 1080, 1560, 800, 0.62, ['#7a5a3a', '#3f8fd6', '#a0602e', '#5b6478', '#c98a4a'])}
+        ${clockW(1760, 560, 52, '#e8e2d0')}${glow(b, 960, 540, 380, '#ffd36b', 0.16)}`;
+      const front = `${rc(0, 1000, 1920, 80, '#1d1a2b')}${[[120, '#6b4a2f'], [1500, '#3b4256']].map(([x, c]) => rc(x, 930, 300, 40, c, 10) + rc(x + 10, 970, 20, 60, '#2b2b3a') + rc(x + 270, 970, 20, 60, '#2b2b3a')).join('')}${motes(30, 200, 200, 1500, 600, 41, '#ffe9b0')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { board: [560, 470, 800, 150], floor: [400, 780, 1100, 200] } };
+    },
+    /* a bleak 1970s dorm bathroom: tiled walls, stalls, a flickering tube light, a dripping tap, a mop bucket */
+    reformbath() {
+      const b = B(), f = B(), fl = 760;
+      let tilesW = ''; for (let r = 0; r < 22; r++) for (let k = 0; k < 40; k++) tilesW += rc(k * 48 + (r % 2) * 0, r * 36, 46, 34, hash(r * 41 + k) > 0.92 ? '#b8c8b4' : hash(r * 13 + k) > 0.85 ? '#c9d6c4' : '#d4e0cf', 2);
+      const back = `<rect width="1920" height="${fl}" fill="#9fb09a"/>${`<g clip-path="${b.cp(0, 0, 1920, fl)}">${tilesW}</g>`}
+        ${rc(0, 420, 1920, 14, '#6e8a6a')}
+        ${[0, 1, 2, 3].map(k => `<g>${rc(1000 + k * 210, 220, 200, 540, '#6e8a9a', 6)}${rc(1006 + k * 210, 226, 188, 528, '#7f9aaa', 4)}${hi(1012 + k * 210, 232, 10, 400, 0.2, 4)}${rc(1170 + k * 210, 480, 14, 30, '#c9a24a', 3)}${rc(1000 + k * 210, 740, 200, 20, '#5a6e7a')}</g>`).join('')}
+        ${[0, 1, 2].map(k => `<g transform="translate(${200 + k * 240},0)">${rc(0, 560, 200, 30, '#eef2ee', 8)}<ellipse cx="100" cy="572" rx="80" ry="12" fill="#c9d6d4"/>${rc(90, 520, 20, 40, '#c9ccd6', 4)}${rc(60, 520, 80, 10, '#c9ccd6', 4)}${rc(40, 280, 120, 200, '#8a9aa4', 8)}${rc(48, 288, 104, 184, b.lg([[0, '#dfe9f0'], [1, '#a9bccd']]), 6)}<path d="M60 300 L100 460" stroke="#fff" stroke-width="8" opacity=".3"/>${rc(30, 590, 140, 170, '#d4dcd8', 6)}<circle class="zbub" data-i="${k + 3}" cx="100" cy="566" r="5" fill="#9fd8ff"/></g>`).join('')}
+        ${tiles(fl, 6, 16, '#bcc7c0', '#a8b4ac', 960)}${rc(0, fl, 1920, 10, '#6e7a72')}
+        <ellipse cx="760" cy="${fl + 160}" rx="200" ry="40" fill="#9fd8ff" opacity=".35"/><ellipse cx="760" cy="${fl + 160}" rx="140" ry="24" fill="#c9ecff" opacity=".4"/>
+        ${tube(b, 300, 40, 380, 5)}${tube(b, 1200, 40, 380, 9)}
+        ${rc(1700, 120, 120, 90, '#e8e2d0', 6)}<text x="1760" y="175" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="22" fill="#8a2a2a">BOYS</text>`;
+      const front = `${pend(1100, 0, 3, 4, `<line x1="1100" y1="0" x2="1100" y2="120" stroke="#5a6670" stroke-width="3"/><circle cx="1100" cy="124" r="8" fill="#5a6670"/>`)}${Array.from({ length: 4 }, (_, k) => `<path class="zsteam" data-i="${k + 20}" d="M${1100 + k * 200} 300 q-10 -40 0 -80 q10 -40 0 -80" stroke="#fff" stroke-width="14" fill="none" opacity=".3" stroke-linecap="round"/>`).join('')}<g transform="translate(1440,1000)">${rc(-90, -150, 180, 150, '#8a96a0', 18)}${rc(-90, -150, 180, 24, '#a9b4bc', 12)}<ellipse cx="0" cy="-140" rx="80" ry="14" fill="#6a9aaa"/>${rc(-100, -80, 20, 40, '#5a6670', 6)}${rc(80, -80, 20, 40, '#5a6670', 6)}${hi(-80, -130, 14, 100, 0.25, 6)}</g>${motes(24, 100, 100, 1700, 700, 61, '#ffffff')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { floor: [500, 780, 700, 220], mirror: [240, 280, 680, 200] } };
+    },
+    /* the Denny's-style booth at night, 1993 (generic diner, no real branding): neon, booths, coffee, a window on the car park */
+    diner93() {
+      const b = B(), f = B(), fl = 700;
+      const back = `<rect width="1920" height="${fl}" fill="${b.lg([[0, '#3a1a1f'], [1, '#6e2a2a']])}"/>
+        ${Array.from({ length: 12 }, (_, k) => rc(k * 170, 0, 85, fl, '#4a2026', 0, 'opacity=".5"')).join('')}
+        ${win(b, 140, 120, 1240, 330, [[0, '#0b0f26'], [1, '#26305a']], '#c9a24a', skyline(330, 40, '#151a34', '#ffd36b', 31, 0.5, 14) + car(400, 320, '#3f8fd6', 0.6) + car(900, 320, '#e85d4a', 0.6, true) + lamppost(b, 1100, 330, '#ffe39a', 4) + rain(70, 9, 140, 120, 1240, 330, '#9fc8ff', 700))}
+        ${neon(1640, 230, 'OPEN 24H', '#ff4d6d', 64, 2)}${neon(1640, 330, 'COFFEE', '#4dd8ff', 52, 5)}
+        ${rc(0, 470, 1920, 18, '#c9a24a')}${rc(0, 488, 1920, 212, '#e8d8b8')}${Array.from({ length: 24 }, (_, k) => rc(k * 80, 488, 40, 212, '#d8c4a0', 0)).join('')}
+        ${tiles(fl, 6, 18, '#efe6d2', '#2b2b3a', 960)}
+        ${[[240, '#c43a3a'], [760, '#c43a3a'], [1280, '#c43a3a']].map(([x, c]) => booth(x, 760, c, 1)).join('')}
+        ${[240, 760, 1280].map((x, k) => `${rc(x - 90, 620, 180, 16, '#e8e2d0', 6)}${rc(x - 8, 636, 16, 120, '#8a96a0')}${mug(x - 40, 620, '#fffaf0', true)}${mug(x + 40, 620, '#fffaf0', k !== 1)}${rc(x + 60, 596, 16, 24, '#ffd84a', 3)}${rc(x + 80, 600, 12, 20, '#e85d4a', 3)}`).join('')}
+        ${[200, 520, 840, 1160, 1480].map((x, i) => cagedLamp(b, x, 0, 60, '#ffb020', i)).join('')}
+        ${rc(1500, 460, 380, 240, '#8a2a2a', 10)}${rc(1510, 470, 360, 30, '#c9a24a', 6)}${[0, 1, 2, 3].map(k => `<g transform="translate(${1540 + k * 90},620)"><circle r="26" fill="#ffdd9a"/><path d="M-26 0 A26 26 0 0 0 26 0 Z" fill="#c98a4a"/><path d="M-20 -6 h40" stroke="#fff" stroke-width="4" opacity=".6"/></g>`).join('')}
+        ${clockW(1700, 90, 46, '#ffd84a')}`;
+      const front = `${rc(0, 990, 1920, 90, '#2b1a1a')}${rc(0, 980, 1920, 14, '#c9a24a')}${motes(26, 100, 100, 1700, 600, 71, '#ffd9a0')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { table: [670, 560, 180, 80], window: [140, 120, 1240, 330] } };
+    },
+    /* 1960s Taiwan street at dusk: shopfronts, paper lanterns, scooters, signboards (no real text) */
+    taiwan60() {
+      const b = B(), f = B(), fl = 740;
+      const back = `${sky(b, fl, [[0, '#ff9a6b'], [0.6, '#ffc98a'], [1, '#ffe3b0']])}${cloud(300, 120, 1, '#ffd6c0', 5)}${cloud(1400, 90, 1.2, '#ffd6c0', 7)}
+        ${Array.from({ length: 7 }, (_, k) => { const x = k * 280 - 20, c = ['#c98a4a', '#e8a95a', '#b0703a', '#d4c4a0', '#a86b3c', '#c9a15a', '#b87a40'][k], h = 420 + (k % 3) * 60;
+          return `<g>${blk(x, fl - h, 270, h, c, 2)}${rc(x, fl - h, 270, 20, dk(c, 0.3))}${[0, 1].map(r => [0, 1, 2].map(cl => rc(x + 24 + cl * 80, fl - h + 50 + r * 90, 60, 60, '#3a2a1c', 3) + rc(x + 30 + cl * 80, fl - h + 56 + r * 90, 48, 48, hash(k + r + cl) > 0.5 ? '#ffd36b' : '#5a4a3a', 2)).join('')).join('')}${awning(x + 10, fl - 200, 250, ['#e85d4a', '#3f8fd6', '#3ccf7e', '#ffb020'][k % 4], '#fff6e0')}${rc(x + 30, fl - 150, 210, 150, '#2b2118', 4)}${rc(x + 40, fl - 140, 190, 130, '#ffcf7a', 3, 'opacity=".8"')}${rc(x + 110, fl - h - 60, 40, 200, ['#e85d4a', '#2f6f8f', '#c9a24a'][k % 3], 4)}${[0, 1, 2].map(z => rc(x + 118, fl - h - 44 + z * 56, 24, 30, '#fff6e0', 3)).join('')}</g>`; }).join('')}
+        ${stringLights(0, 1920, 330, 40, 81)}${[180, 520, 860, 1200, 1540].map((x, i) => lantern(x, 400 + (i % 2) * 30, '#ff4d4d', i)).join('')}
+        ${planks(0, fl, 1920, 1080 - fl, '#9a8a70', 7)}${rc(0, fl, 1920, 10, '#6a5a44')}
+        ${[[480, '#3f8fd6'], [1080, '#3ccf7e']].map(([x, c], i) => `<g class="zcar" data-sp="${60 + i * 30}" data-w="2400" data-o="${i * 900}"><g transform="translate(${x},860)"><circle cx="-50" cy="0" r="30" fill="#2b2b3a"/><circle cx="50" cy="0" r="30" fill="#2b2b3a"/><path d="M-60 -10 Q-40 -60 20 -60 L50 -10 Z" fill="${c}"/>${person({ x: 0, y: -10, s: 0.45, seed: 160 + i, pose: 'stand', hairStyle: 'cap' })}</g></g>`).join('')}
+        ${people4(4, 170, 200, 1700, 980, 0.6, ['#e8e2d0', '#3f8fd6', '#c9544b', '#5b6478'])}`;
+      const front = `${motes(30, 0, 200, 1920, 700, 91, '#ffe9b0')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { street: [300, 760, 1300, 300] } };
+    },
+    /* a Bangkok canal market: long-tail boats, stilt houses, fruit, a temple roof far away */
+    canal() {
+      const b = B(), f = B(), wl = 700;
+      const back = `${sky(b, wl, [[0, '#ffb36b'], [1, '#ffe0a0']])}<circle cx="1500" cy="220" r="90" fill="#fff1b0"/>${glow(b, 1500, 220, 260, '#ffe39a', 0.5)}
+        <path d="M800 320 L960 200 L1120 320 Z M840 320 L960 240 L1080 320 Z" fill="#c9a24a"/>${rc(860, 320, 200, 120, '#e8c06a')}<path d="M960 120 V200" stroke="#c9a24a" stroke-width="8"/>
+        ${Array.from({ length: 8 }, (_, k) => { const x = k * 250 - 40, c = ['#b0703a', '#c98a4a', '#8a5a3c', '#d49a5a'][k % 4]; return `<g>${[0, 1, 2, 3].map(z => rc(x + 20 + z * 60, wl - 40, 10, 140, '#5a3a22')).join('')}${blk(x, wl - 240, 230, 200, c, 2)}<path d="M${x - 20} ${wl - 240} L${x + 115} ${wl - 330} L${x + 250} ${wl - 240} Z" fill="${dk(c, 0.3)}"/>${rc(x + 30, wl - 200, 60, 70, '#3a2a1c', 3)}${rc(x + 130, wl - 200, 70, 70, '#ffcf7a', 3, 'opacity=".7"')}${plantV(x + 200, wl - 40, 0.6, '#c98a4a')}</g>`; }).join('')}
+        <rect x="0" y="${wl}" width="1920" height="${1080 - wl}" fill="${b.lg([[0, '#3a8a7a'], [1, '#1f5a5a']])}"/>
+        ${Array.from({ length: 40 }, (_, k) => `<path class="zsway" data-i="${k % 9}" d="M${(k * 97) % 1920} ${wl + 30 + (k * 37) % 300} q20 -6 40 0" stroke="#bfe8e0" stroke-width="3" fill="none" opacity=".5"/>`).join('')}
+        ${boat(420, wl + 120, '#e85d4a', 1, 2)}${boat(1300, wl + 200, '#3f8fd6', 1.1, 5)}
+        ${[[400, '#ffb020'], [460, '#3ccf7e'], [1260, '#ff7eb6'], [1340, '#ffd84a']].map(([x, c], k) => `<g class="zbob" data-i="${k + 2}">${Array.from({ length: 5 }, (_, z) => `<circle cx="${x + z * 12}" cy="${wl + 90 + (k > 1 ? 80 : 0) - (z % 2) * 10}" r="10" fill="${c}"/>`).join('')}</g>`).join('')}
+        ${person({ x: 420, y: wl + 100, s: 0.5, seed: 180, pose: 'wave', hairStyle: 'cap', capColor: '#e8c06a' })}${person({ x: 1290, y: wl + 180, s: 0.55, seed: 181, pose: 'stand', hairStyle: 'long' })}
+        ${Array.from({ length: 6 }, (_, k) => `<path class="zbird" d="M${200 + k * 60} ${120 + (k % 2) * 30} q12 -12 24 0 q12 -12 24 0" stroke="#3a2a22" stroke-width="3" fill="none"/>`).join('')}`;
+      const front = `${tree(80, 1080, 1.4, '#3fbf6a', 5)}${tree(1860, 1080, 1.3, '#2f9e57', 6)}${motes(20, 0, 200, 1920, 600, 101, '#fff1b0')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { water: [300, 720, 1300, 300] } };
+    },
+    /* a grey rainy Tacoma porch, 1973: clapboard house, station wagon, puddles */
+    tacoma() {
+      const b = B(), f = B(), fl = 780;
+      const back = `${sky(b, fl, [[0, '#5a6678'], [1, '#9aa6b4']])}${cloud(300, 100, 1.4, '#7a8698', 3)}${cloud(1100, 140, 1.6, '#6a7688', 4)}${cloud(1700, 80, 1.2, '#7a8698', 5)}
+        ${[200, 1700].map((x, i) => pine(x, fl, 1.6, '#2f6a4a', i + 4)).join('')}${[80, 380, 1600, 1840].map((x, i) => pine(x, fl - 30, 1.1, '#3a7a5a', i + 7)).join('')}
+        <g>${rc(560, 280, 900, 500, '#c9d6e0')}${Array.from({ length: 14 }, (_, k) => rc(560, 290 + k * 36, 900, 4, '#a9b8c4')).join('')}<path d="M520 290 L1010 120 L1500 290 Z" fill="#5a4a4a"/>${rc(520, 284, 980, 12, '#3a2a2a')}
+          ${win(b, 620, 380, 180, 160, [[0, '#ffe7a8'], [1, '#ffcf7a']], '#fffaf0')}${win(b, 1220, 380, 180, 160, [[0, '#ffe7a8'], [1, '#ffcf7a']], '#fffaf0')}
+          ${door(940, 500, 140, 280, '#7a3a2a')}${rc(880, 470, 260, 20, '#8a96a0')}${[0, 1, 2, 3, 4].map(k => rc(900 + k * 56, 490, 10, 290, '#eef2f6')).join('')}${rc(880, 760, 260, 20, '#8a96a0')}${glow(b, 1010, 560, 140, '#ffe39a', 0.35)}</g>
+        <rect x="0" y="${fl}" width="1920" height="${1080 - fl}" fill="${b.lg([[0, '#4a5a4a'], [1, '#2a3a2a']])}"/>${Array.from({ length: 8 }, (_, k) => `<ellipse cx="${150 + k * 230}" cy="${fl + 80 + (k % 3) * 60}" rx="${60 + (k % 3) * 20}" ry="12" fill="#9aa6b4" opacity=".55"/>`).join('')}
+        ${car(1520, 900, '#8a6a4a', 1.2)}${rain(160, 13, 0, 0, 1920, 1080, '#c9d8e8', 1000)}`;
+      const front = `${Array.from({ length: 48 }, (_, k) => `<path d="M${k * 40} 1000 V930 l10 -14 l10 14 V1000 Z" fill="#eef2f6"/>` + rc(k * 40, 950, 40, 8, '#c9d6e0')).join('')}${Array.from({ length: 12 }, (_, k) => `<circle class="zbub" data-i="${k + 30}" cx="${150 + k * 150}" cy="${860 + (k % 3) * 50}" r="6" fill="#c9d8e8"/>`).join('')}<g transform="translate(380,900)">${rc(-6, -80, 12, 80, '#5a3a22')}${rc(-40, -120, 80, 44, '#3f6a8a', 18)}${rc(30, -118, 6, 30, '#e85d4a')}</g>${pend(1300, 470, 8, 6, `<line x1="1300" y1="470" x2="1300" y2="500" stroke="#8a8a8a" stroke-width="2"/>${[0, 1, 2, 3].map(z => rc(1288 + z * 7, 500, 4, 30 + z * 6, '#c9a24a', 2)).join('')}`)}${Array.from({ length: 4 }, (_, k) => `<path class="zbird" d="M${300 + k * 64} ${200 + (k % 2) * 24} q10 -10 20 0 q10 -10 20 0" stroke="#2b2b3a" stroke-width="3" fill="none"/>`).join('')}${rc(0, 1040, 1920, 40, '#1d2a1d')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { porch: [880, 600, 260, 200] } };
+    },
+    /* rural Kentucky: rolling hills, a white chapel-like school, a wooden sign, a fence, a big oak */
+    kentucky() {
+      const b = B(), f = B(), fl = 760;
+      const back = `${sky(b, fl, [[0, '#7fb8e8'], [1, '#d8ecf8']])}${cloud(260, 120, 1.2, '#fff', 6)}${cloud(900, 80, 1, '#fff', 8)}${cloud(1500, 150, 1.4, '#fff', 5)}
+        ${hill(b, 520, 160, '#6aa860', '#4a8a48', 3)}${hill(b, 620, 140, '#5a9a50', '#3f7a3f', 7)}
+        ${Array.from({ length: 30 }, (_, k) => tree(60 + k * 64, 560 + (k % 3) * 14, 0.35, ['#3fbf6a', '#2f9e57', '#4aa860'][k % 3], k)).join('')}
+        <g>${rc(700, 380, 520, 300, '#f4f1ea')}${Array.from({ length: 9 }, (_, k) => rc(700, 390 + k * 32, 520, 3, '#d8d2c4')).join('')}<path d="M670 390 L960 250 L1250 390 Z" fill="#8a3a2a"/>${rc(930, 160, 60, 120, '#f4f1ea')}<path d="M920 160 L960 100 L1000 160 Z" fill="#8a3a2a"/><path d="M960 60 V100 M948 74 H972" stroke="#c9a24a" stroke-width="6"/>
+          ${[0, 1, 2, 3].map(k => win(b, 730 + k * 120, 440, 70, 100, [[0, '#9fd8ff'], [1, '#d8f2ff']], '#fff')).join('')}${door(910, 560, 100, 120, '#5a3a22')}${rc(890, 540, 140, 14, '#c9b28a')}</g>
+        <rect x="0" y="${fl - 80}" width="1920" height="${1160 - fl}" fill="${b.lg([[0, '#7ab868'], [1, '#4a8a48']])}"/>
+        ${Array.from({ length: 24 }, (_, k) => rc(k * 84, fl - 40, 10, 90, '#a07a4a') + rc(k * 84, fl - 20, 84, 8, '#a07a4a') + rc(k * 84, fl + 20, 84, 8, '#a07a4a')).join('')}
+        <g transform="translate(380,${fl + 40})">${rc(-8, -170, 16, 170, '#6b4a2f')}${rc(-170, -260, 340, 100, '#c9a15a', 8)}${rc(-160, -250, 320, 80, '#e8c88a', 6)}<text x="0" y="-216" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="30" fill="#5a3a22">ONEIDA BAPTIST</text><text x="0" y="-184" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="24" fill="#5a3a22">INSTITUTE</text></g>
+        ${people4(4, 190, 1240, 1560, 860, 0.5, ['#5b6478', '#7a5a3a', '#3b4256', '#8a3a2a'])}
+        ${Array.from({ length: 5 }, (_, k) => `<path class="zbird" d="M${300 + k * 70} ${160 + (k % 2) * 26} q10 -10 20 0 q10 -10 20 0" stroke="#2b2b3a" stroke-width="3" fill="none"/>`).join('')}`;
+      const front = `${tree(1820, 1080, 2.2, '#2f9e57', 9)}${Array.from({ length: 40 }, (_, k) => `<path class="zsway" data-i="${k % 9}" d="M${k * 50} 1080 q4 -40 10 -60" stroke="#3f7a3f" stroke-width="5" fill="none"/>`).join('')}${motes(20, 0, 300, 1920, 600, 111, '#fff')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { school: [700, 250, 520, 430] } };
+    },
+    /* the 1970s dorm room: two bunks, a single bulb, peeling wallpaper, a window to the night, a footlocker */
+    dorm70() {
+      const b = B(), f = B(), fl = 760;
+      let wp = ''; for (let r = 0; r < 18; r++) for (let k = 0; k < 26; k++) wp += `<circle cx="${k * 76 + (r % 2) * 38}" cy="${r * 44 + 20}" r="7" fill="#c9b06a" opacity=".5"/>`;
+      const back = `<rect width="1920" height="${fl}" fill="#d8c48a"/>${wp}${[300, 1400].map(x => `<path d="M${x} 0 L${x + 40} 160 L${x - 20} 200 Z" fill="#b8a46a"/>`).join('')}
+        ${win(b, 820, 120, 280, 260, [[0, '#0d1238'], [1, '#2a2f6a']], '#8a6a4a', starsV(30, 5, 280, 260, 820, 120) + `<circle cx="1040" cy="170" r="30" fill="#fff6c8"/>`)}
+        ${pend(960, 0, 3, 2, `<line x1="960" y1="0" x2="960" y2="160" stroke="#2b2b3a" stroke-width="3"/><circle cx="960" cy="176" r="18" fill="#fff6c8"/>`)}${glow(b, 960, 176, 420, '#ffe39a', 0.45)}
+        ${[[160, '#3f6a8a'], [1320, '#6a4a3a']].map(([x, c]) => `<g>${rc(x, 260, 26, 520, '#5b6478', 4)}${rc(x + 414, 260, 26, 520, '#5b6478', 4)}${rc(x + 10, 400, 420, 60, '#e8e2d0', 12)}${rc(x + 10, 440, 420, 24, c, 8)}${rc(x + 20, 380, 110, 40, '#fffaf0', 16)}${rc(x + 10, 680, 420, 60, '#e8e2d0', 12)}${rc(x + 10, 720, 420, 24, c, 8)}${rc(x + 26, 656, 110, 40, '#fffaf0', 16)}${[0, 1, 2, 3, 4, 5].map(k => rc(x + 30 + k * 70, 470, 6, 200, '#5b6478')).join('')}</g>`).join('')}
+        ${planks(0, fl, 1920, 1080 - fl, '#8a6a4a', 17)}${rc(0, fl, 1920, 10, '#5a3a22')}
+        ${crate(860, 800, 200, 110, '#5a6a3a', '')}${rc(880, 790, 160, 14, '#7a8a5a', 4)}${tome(900, 770, 60, 24, '#e85d4a')}${tome(966, 774, 50, 20, '#3f8fd6')}
+        ${corkBoard(620, 420, 160, 120, 7)}${clockW(1200, 160, 38, '#8a6a4a')}`;
+      const front = `${motes(30, 300, 100, 1300, 700, 121, '#ffe9b0')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { topbunk: [1330, 300, 420, 120], floor: [600, 780, 700, 200] } };
+    },
+    /* a Kentucky tobacco field at noon: rows of broad leaves, a drying barn, heat shimmer */
+    tobacco() {
+      const b = B(), f = B(), fl = 560;
+      let rows = ''; for (let r = 0; r < 7; r++) { const y = fl + 40 + Math.pow(r / 7, 1.4) * 460, s = 0.4 + r * 0.16; for (let k = 0; k < 18 - r; k++) { const x = (k + 0.5) * 1920 / (18 - r) + (r % 2) * 30;
+        rows += `<g transform="translate(${x.toFixed(0)},${y.toFixed(0)}) scale(${s.toFixed(2)})"><g class="zsway" data-i="${(r * 5 + k) % 9}">${[-50, -20, 20, 50].map((a, z) => `<ellipse cx="${a * 0.6}" cy="-60" rx="22" ry="62" fill="${z % 2 ? '#5aa848' : '#7ac05a'}" transform="rotate(${a} 0 -10)"/>`).join('')}<path d="M0 0 V-120" stroke="#3f7a3f" stroke-width="6"/></g></g>`; } }
+      const back = `${sky(b, fl, [[0, '#6ab8f0'], [1, '#e8f4ff']])}<circle cx="1640" cy="120" r="70" fill="#fff8c8"/>${glow(b, 1640, 120, 300, '#fff1a0', 0.55)}${cloud(400, 140, 0.8, '#fff', 4)}
+        ${hill(b, 480, 90, '#8ab860', '#6a9a48', 11)}
+        <g>${rc(1300, 300, 420, 280, '#8a3a2a')}${Array.from({ length: 12 }, (_, k) => rc(1300 + k * 36, 300, 4, 280, '#6a2a1a')).join('')}<path d="M1270 310 L1510 200 L1750 310 Z" fill="#5a4a4a"/>${rc(1460, 420, 100, 160, '#3a1a12')}</g>
+        <rect x="0" y="${fl}" width="1920" height="${1080 - fl}" fill="${b.lg([[0, '#b89a5a'], [1, '#8a6a3a']])}"/>${rows}`;
+      const front = `${Array.from({ length: 6 }, (_, k) => `<path class="zbird" d="M${500 + k * 64} ${150 + (k % 2) * 24} q10 -10 20 0 q10 -10 20 0" stroke="#2b2b3a" stroke-width="3" fill="none"/>`).join('')}<g transform="translate(380,700)"><g class="zbob" data-i="3">${rc(-6, -200, 12, 200, '#6b4a2f')}${rc(-90, -170, 180, 12, '#6b4a2f')}${rc(-50, -170, 100, 110, '#3f6a8a', 10)}<circle cx="0" cy="-200" r="34" fill="#e8c88a"/><path d="M-50 -214 L0 -260 L50 -214 Z" fill="#c9a15a"/></g></g>${Array.from({ length: 30 }, (_, k) => `<circle cx="${(k * 131) % 1920}" cy="${560 + (k % 5) * 6}" r="6" fill="#8ab860"/>`).join('')}${motes(40, 0, 100, 1920, 800, 131, '#fff8c8')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { field: [300, 600, 1300, 400] } };
+    },
+    /* a crowded 1970s school corridor: lockers, a trophy case, a bulletin board, kids pushing past */
+    corridor70() {
+      const b = B(), f = B(), fl = 760;
+      const back = `<rect width="1920" height="${fl}" fill="${b.lg([[0, '#e8dcc0'], [1, '#d4c4a0']])}"/>
+        ${Array.from({ length: 26 }, (_, k) => `<g>${rc(k * 74, 300, 70, 460, ['#3f6a8a', '#4a7a9a'][k % 2], 3)}${rc(k * 74 + 10, 330, 50, 8, '#2b4a6a', 2)}${rc(k * 74 + 10, 346, 50, 8, '#2b4a6a', 2)}${rc(k * 74 + 52, 520, 8, 30, '#c9ccd6', 2)}${hi(k * 74 + 6, 310, 6, 400, 0.15, 3)}</g>`).join('')}
+        ${rc(0, 280, 1920, 20, '#8a6a4a')}${corkBoard(260, 70, 420, 180, 17)}${rc(1240, 60, 420, 200, '#8a5a3c', 8)}${rc(1256, 76, 388, 168, '#c9ecff', 4, 'opacity=".6"')}${[0, 1, 2, 3].map(k => trophy(1300 + k * 90, 190, 0.8)).join('')}
+        ${tiles(fl, 7, 14, '#c9b48a', '#a8946a', 960)}${[400, 1300].map((x, i) => tube(b, x - 160, 20, 320, i + 2)).join('')}${clockW(960, 150, 50, '#e8e2d0')}`;
+      const front = `${people4(3, 220, 120, 520, 1060, 0.95, ['#e85d4a', '#5b6478', '#3ccf7e'])}${motes(20, 200, 200, 1500, 600, 141, '#fff')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { hall: [600, 500, 800, 400] } };
+    },
+    /* Oregon: a small apartment door among tall pines, early evening, a car with luggage */
+    oregon() {
+      const b = B(), f = B(), fl = 780;
+      const back = `${sky(b, fl, [[0, '#4a5aa8'], [0.6, '#c87a9a'], [1, '#ffc08a']])}${starsV(20, 7, 1920, 300)}
+        ${Array.from({ length: 14 }, (_, k) => pine(k * 150 - 20, 600, 1.4 + (k % 3) * 0.2, ['#2a4a4a', '#1f3a3a'][k % 2], k)).join('')}
+        <g>${rc(460, 330, 1000, 450, '#d8c4a0')}${rc(460, 320, 1000, 20, '#8a5a3c')}${[0, 1, 2, 3].map(k => win(b, 520 + k * 240, 400, 140, 120, [[0, '#ffe7a8'], [1, '#ffcf7a']], '#fffaf0')).join('')}${door(880, 560, 160, 220, '#3f6a8a', '3B')}${glow(b, 960, 620, 200, '#ffe39a', 0.35)}${rc(860, 540, 200, 14, '#8a5a3c')}${lamppost(b, 1100, 780, '#ffe39a', 3)}</g>
+        <rect x="0" y="${fl}" width="1920" height="${1080 - fl}" fill="${b.lg([[0, '#5a6a5a'], [1, '#3a4a3a']])}"/>${rc(300, fl + 40, 1300, 60, '#8a8a8a', 6)}
+        ${car(1500, 920, '#c9a15a', 1.1)}${suitcase(1300, 940, '#e85d4a', 0.8)}${suitcase(1380, 940, '#3f8fd6', 0.7)}
+        ${plantV(560, fl, 0.8, '#c98a4a')}${plantV(1380, fl, 0.7, '#3f8fd6', 'snake')}`;
+      const front = `${[0, 1, 2, 3].map(k => win(b, 520 + k * 240, 345, 140, 0.001, [[0, '#3a3a5a'], [1, '#3a3a5a']], '#d8c4a0')).join('')}${Array.from({ length: 48 }, (_, k) => rc(k * 40, 820, 10, 70, '#8a6a4a') + rc(k * 40, 840, 40, 6, '#8a6a4a')).join('')}${Array.from({ length: 30 }, (_, k) => `<path class="zsway" data-i="${k % 9}" d="M${(k * 67) % 1920} 1080 q-20 -40 -10 -80 M${(k * 67) % 1920} 1080 q20 -40 10 -80 M${(k * 67) % 1920} 1080 V990" stroke="#2f6a4a" stroke-width="6" fill="none"/>`).join('')}${Array.from({ length: 16 }, (_, k) => `<circle class="zglow" data-i="${k}" cx="${100 + (k * 113) % 1700}" cy="${640 + (k * 37) % 300}" r="5" fill="#fff6a0"/>`).join('')}<g transform="translate(380,840)">${rc(-4, -80, 8, 80, '#5a3a22')}${[0, 1, 2].map(z => rc(-60 + z * 42, -120, 38, 40, ['#3f6a8a', '#e85d4a', '#3ccf7e'][z], 8)).join('')}</g>${clockW(1700, 380, 30, '#e8e2d0')}${Array.from({ length: 5 }, (_, k) => `<path class="zbird" d="M${600 + k * 64} ${120 + (k % 2) * 24} q10 -10 20 0 q10 -10 20 0" stroke="#2b2b3a" stroke-width="3" fill="none"/>`).join('')}${pine(60, 1080, 2.4, '#1f3a3a', 12)}${pine(1860, 1080, 2.2, '#1f3a3a', 13)}${motes(24, 0, 200, 1920, 700, 151, '#ffe9b0')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { door: [880, 560, 160, 220] } };
+    },
+    /* a 1970s kitchen: wood cabinets, avocado fridge, checked floor, a table with a magazine, a radio */
+    kitchen70() {
+      const b = B(), f = B(), fl = 720;
+      const back = `<rect width="1920" height="${fl}" fill="${b.lg([[0, '#f2d88a'], [1, '#e8c070']])}"/>${Array.from({ length: 40 }, (_, k) => rc(k * 48, 0, 24, fl, '#f8e4a0', 0, 'opacity=".5"')).join('')}
+        ${[0, 1, 2, 3, 4].map(k => blk(240 + k * 200, 80, 190, 200, '#a0602e', 6) + rc(320 + k * 200, 250, 30, 8, '#c9a24a', 4)).join('')}
+        ${rc(240, 450, 1000, 270, '#a0602e')}${[0, 1, 2, 3, 4].map(k => rc(250 + k * 200, 470, 180, 230, '#b8743a', 6) + rc(320 + k * 200, 490, 30, 8, '#c9a24a', 4)).join('')}${rc(220, 420, 1040, 36, '#e8e2d0', 4)}
+        ${win(b, 560, 120, 300, 220, [[0, '#7fc8ff'], [1, '#d8f2ff']], '#fffaf0', cloud(700, 200, 0.6, '#fff', 4))}${plantV(560, 420, 0.5, '#e85d4a')}${jar(900, 420, '#e85d4a')}${jar(960, 420, '#ffb020')}${jar(1020, 420, '#3ccf7e')}
+        <g>${blk(1320, 200, 220, 520, '#8aa848', 14)}${rc(1320, 400, 220, 6, '#6a8a38')}${rc(1500, 240, 14, 120, '#e8e2d0', 6)}${rc(1500, 440, 14, 160, '#e8e2d0', 6)}</g>
+        ${mug(380, 420, '#3f8fd6', true)}${clockW(1700, 160, 56, '#e85d4a')}${rc(1640, 360, 200, 120, '#8a5a3c', 10)}${rc(1660, 380, 120, 80, '#d4c4a0', 6)}${[0, 1, 2].map(k => `<circle cx="${1810}" cy="${390 + k * 30}" r="9" fill="#2b2b3a"/>`).join('')}
+        ${Array.from({ length: 9 }, (_, r) => Array.from({ length: 22 }, (_, k) => rc(k * 88, fl + r * 40, 88, 40, (r + k) % 2 ? '#e85d4a' : '#fffaf0')).join('')).join('')}
+        <g>${rc(560, 720, 800, 30, '#c98a4a', 8)}${rc(600, 750, 24, 220, '#8a5a3c')}${rc(1300, 750, 24, 220, '#8a5a3c')}</g>`;
+      const front = `${chairBack(400, 860, '#c98a4a')}${chairBack(1500, 860, '#c98a4a')}${motes(20, 200, 100, 1500, 600, 161, '#fff')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { table: [600, 640, 720, 90] } };
+    },
+    /* an Oregon high-school gym: bleachers with a crowd, banners, hard lights, a table-tennis table */
+    gym() {
+      const b = B(), f = B(), fl = 640;
+      const back = `<rect width="1920" height="${fl}" fill="${b.lg([[0, '#3a4a6a'], [1, '#5a6a8a']])}"/>
+        ${Array.from({ length: 6 }, (_, k) => rc(0, 320 + k * 54, 1920, 50, k % 2 ? '#8a6a4a' : '#9a7a5a')).join('')}${crowd(-20, 1960, 300, 6, 37, 1.0)}
+        ${[260, 760, 1260, 1660].map((x, i) => pennant(x - 80, 60, 160, 110, ['#e85d4a', '#3f8fd6', '#ffb020', '#3ccf7e'][i], ['GO', 'TEAM', '#1', 'WIN'][i], i)).join('')}
+        ${[300, 960, 1620].map((x, i) => `<g>${rc(x - 70, 0, 140, 40, '#2b2b3a', 4)}${glow(b, x, 40, 280, '#fff6d8', 0.4)}<rect class="zflk" data-i="${i + 20}" x="${x - 70}" y="0" width="140" height="40" fill="#000" opacity="0"/></g>`).join('')}
+        ${planks(0, fl, 1920, 1080 - fl, '#d4a060', 27, true)}<ellipse cx="960" cy="${fl + 220}" rx="420" ry="90" fill="none" stroke="#e85d4a" stroke-width="8"/>${rc(0, fl + 60, 1920, 6, '#3f8fd6')}
+        <g transform="translate(960,${fl + 220})">${shadow(b, 0, 120, 480, 30, 0.4)}${rc(-420, -30, 840, 40, '#2f7a4a', 6)}${rc(-420, -30, 840, 8, '#fff')}${rc(-4, -90, 8, 70, '#fff')}${rc(-420, -70, 840, 6, '#e8e2d0', 0, 'opacity=".7"')}${rc(-380, 10, 20, 130, '#2b2b3a')}${rc(360, 10, 20, 130, '#2b2b3a')}</g>`;
+      const front = `${motes(30, 0, 100, 1920, 800, 171, '#fff6d8')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { table: [540, 830, 840, 60] } };
+    },
+    /* a busy 1978 diner kitchen at night: steam, stacked plates, an order rail, a pass window to the dining room */
+    dinerKitchen() {
+      const b = B(), f = B(), fl = 760;
+      let tw = ''; for (let r = 0; r < 12; r++) for (let k = 0; k < 30; k++) tw += rc(k * 64, 60 + r * 40, 62, 38, (r + k) % 2 ? '#eef2ee' : '#dfe6e2', 2);
+      const back = `<rect width="1920" height="${fl}" fill="#cfd8d4"/>${tw}
+        ${rc(560, 120, 800, 260, '#3a2a2a', 8)}${rc(576, 136, 768, 228, b.lg([[0, '#6e2a2a'], [1, '#3a1a1f']]), 4)}${booth(760, 360, '#c43a3a', 0.5)}${booth(1160, 360, '#c43a3a', 0.5)}${people4(3, 230, 700, 1220, 360, 0.4)}
+        ${rc(540, 380, 840, 24, '#c9ccd6', 4)}${rc(600, 100, 720, 10, '#8a96a0')}${Array.from({ length: 8 }, (_, k) => pend(640 + k * 90, 110, 6, k, `<line x1="${640 + k * 90}" y1="110" x2="${640 + k * 90}" y2="124" stroke="#8a96a0" stroke-width="2"/>${rc(620 + k * 90, 124, 40, 56, '#fffaf0', 2)}${[0, 1, 2].map(z => rc(626 + k * 90, 132 + z * 12, 28 - z * 6, 4, '#7a7a8a', 2)).join('')}`)).join('')}
+        ${rc(0, 460, 520, 300, '#8a96a0', 6)}${rc(20, 440, 480, 30, '#b8c0c8', 4)}${[0, 1, 2, 3].map(k => `<circle cx="${80 + k * 120}" cy="455" r="40" fill="#2b2b3a"/><circle cx="${80 + k * 120}" cy="455" r="26" fill="#ff6b3a" opacity=".6"/><path class="zsteam" data-i="${k}" d="M${70 + k * 120} 400 q-10 -30 0 -60 q10 -30 0 -60" stroke="#fff" stroke-width="8" fill="none" opacity=".5" stroke-linecap="round"/>`).join('')}
+        ${rc(1420, 440, 500, 320, '#8a96a0', 6)}${rc(1440, 460, 460, 140, '#9fc8d8', 6, 'opacity=".7"')}${Array.from({ length: 6 }, (_, k) => `<ellipse cx="${1520 + (k % 3) * 120}" cy="${560 - Math.floor(k / 3) * 22}" rx="50" ry="10" fill="#fffaf0" stroke="#c9ccd6" stroke-width="3"/>`).join('')}
+        ${Array.from({ length: 10 }, (_, k) => `<ellipse cx="1600" cy="${420 - k * 10}" rx="60" ry="10" fill="#fffaf0" stroke="#c9ccd6" stroke-width="3"/>`).join('')}
+        ${tiles(fl, 6, 16, '#d84a3a', '#2b2b3a', 960)}${[300, 1600].map((x, i) => tube(b, x - 150, 20, 300, i + 11)).join('')}`;
+      const front = `${Array.from({ length: 6 }, (_, k) => `<path class="zsteam" data-i="${k + 7}" d="M${200 + k * 300} 1000 q-20 -60 0 -120 q20 -60 0 -120" stroke="#fff" stroke-width="18" fill="none" opacity=".3" stroke-linecap="round"/>`).join('')}${motes(20, 0, 100, 1920, 800, 181, '#fff')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { pass: [560, 120, 800, 260], floor: [600, 780, 800, 250] } };
+    },
+    /* a 1980s university electronics lab: benches, green oscilloscopes, breadboards, coils of wire, posters */
+    eelab() {
+      const b = B(), f = B(), fl = 720;
+      const back = `<rect width="1920" height="${fl}" fill="${b.lg([[0, '#c9d6c4'], [1, '#a9bca4']])}"/>${Array.from({ length: 6 }, (_, k) => rc(0, 100 + k * 100, 1920, 3, '#9aaa94')).join('')}
+        ${[[120, '#3f8fd6'], [1500, '#e85d4a']].map(([x, c], i) => poster(x, 80, 260, 340, c, i ? 3 : -2)).join('')}${mapPoster(460, 90, 300, 200)}${clockW(1260, 140, 48, '#e8e2d0')}
+        ${rc(0, 460, 1920, 30, '#6a7a6a')}${Array.from({ length: 8 }, (_, k) => `<g transform="translate(${140 + k * 230},460)">${rc(-90, -120, 180, 120, '#c9ccd6', 8)}${rc(-76, -108, 110, 90, '#0f2a1a', 6)}<path d="M-70 -64 q14 -30 28 0 t28 0 t28 0 t26 0" stroke="#5aff8a" stroke-width="3" fill="none" class="zdash" data-sp="${40 + k * 9}" stroke-dasharray="14 6"/>${[0, 1, 2].map(z => `<circle cx="52" cy="${-92 + z * 28}" r="9" fill="#2b2b3a"/>`).join('')}</g>`).join('')}
+        ${rc(0, fl - 200, 1920, 34, '#3a3a2a')}${rc(0, fl - 166, 1920, 166, '#5a5a4a')}${Array.from({ length: 12 }, (_, k) => `<g transform="translate(${100 + k * 160},${fl - 200})">${rc(-40, -40, 80, 40, '#fffaf0', 4)}${Array.from({ length: 12 }, (_, z) => `<circle cx="${-34 + (z % 6) * 13}" cy="${-30 + Math.floor(z / 6) * 16}" r="3" fill="#2b2b3a"/>`).join('')}<path d="M-30 -36 q20 -30 40 0" stroke="${PAL[k % 10]}" stroke-width="4" fill="none"/></g>`).join('')}
+        ${tiles(fl, 6, 14, '#e8e2d0', '#c9c2b0', 960)}${[300, 960, 1620].map((x, i) => tube(b, x - 140, 20, 280, i + 30)).join('')}${glow(b, 960, 420, 520, '#5aff8a', 0.12)}`;
+      const front = `${rc(0, 960, 1920, 120, '#3a3a2a')}${rc(0, 950, 1920, 16, '#6a6a5a')}${[[240, '#e85d4a'], [1700, '#3f8fd6']].map(([x, c]) => `<g transform="translate(${x},960)">${Array.from({ length: 6 }, (_, k) => `<ellipse cx="0" cy="${-20 - k * 8}" rx="60" ry="14" fill="none" stroke="${c}" stroke-width="6"/>`).join('')}</g>`).join('')}${motes(20, 200, 100, 1500, 600, 191, '#fff')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { bench: [400, 420, 1100, 120] } };
+    },
+    /* a 1980s chip-design office: giant circuit plots on the walls, beige CRT workstations, a dot-matrix printer */
+    chipoffice() {
+      const b = B(), f = B(), fl = 720;
+      const plot = (x, y, w, h, s) => rc(x, y, w, h, '#fffaf0', 2) + Array.from({ length: 40 }, (_, k) => { const px = x + 10 + hash(s + k) * (w - 40), py = y + 10 + hash(s + k * 3) * (h - 40); return `<rect x="${px.toFixed(0)}" y="${py.toFixed(0)}" width="${(10 + hash(s + k * 7) * 40).toFixed(0)}" height="${(6 + hash(s + k * 9) * 20).toFixed(0)}" fill="${['#3f8fd6', '#e85d4a', '#3ccf7e', '#ffb020'][k % 4]}" opacity=".7"/>`; }).join('') + rc(x - 6, y - 6, w + 12, 10, '#c9a24a', 2);
+      const back = `<rect width="1920" height="${fl}" fill="#e8e0cc"/>${plot(60, 60, 520, 380, 3)}${plot(640, 40, 640, 300, 7)}${plot(1340, 60, 520, 380, 11)}
+        ${rc(0, 470, 1920, 20, '#a0907a')}${[260, 760, 1260].map((x, i) => deskW(b, x - 170, 520, 380, '#c9b28a', crt(x, 520, 1.1, ['#3fa86a', '#e8a92a', '#3f8fd6'][i]) + mug(x + 140, 520, '#e85d4a', i === 1))).join('')}
+        <g transform="translate(1640,520)">${rc(-100, -80, 200, 80, '#e6dcc2', 8)}${rc(-80, -100, 160, 24, '#d4c8aa', 4)}${Array.from({ length: 8 }, (_, k) => `<path d="M${-70 + k * 4} ${-100 - k * 22} h140" stroke="#fffaf0" stroke-width="20"/>`).join('')}${Array.from({ length: 8 }, (_, k) => `<circle cx="-76" cy="${-100 - k * 22}" r="3" fill="#8a8a8a"/>`).join('')}</g>
+        ${tiles(fl, 6, 16, '#8a8a9a', '#7a7a8a', 960)}${[300, 960, 1620].map((x, i) => tube(b, x - 140, 0, 280, i + 40)).join('')}${plantV(60, fl, 1, '#c98a4a', 'snake')}${clockW(1880, 520, 36, '#e8e2d0')}`;
+      const front = `${chairBack(500, 880, '#3f6a8a')}${chairBack(1100, 900, '#3f6a8a')}${motes(20, 0, 100, 1920, 700, 201, '#fff')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { wall: [640, 40, 640, 300] } };
+    },
+    /* a 1993 venture-capital office: wood panels, a big window over golden hills, leather chairs, a desk with a phone */
+    vcoffice() {
+      const b = B(), f = B(), fl = 740;
+      const back = `<rect width="1920" height="${fl}" fill="#6a4a2f"/>${Array.from({ length: 16 }, (_, k) => rc(k * 120, 0, 116, fl, k % 2 ? '#7a5a3a' : '#6e4e32') + rc(k * 120 + 10, 40, 96, 200, dk('#7a5a3a', 0.1), 4) + rc(k * 120 + 10, 300, 96, 360, dk('#7a5a3a', 0.1), 4)).join('')}
+        ${win(b, 560, 80, 800, 440, [[0, '#ffcf8a'], [1, '#ffe7c0']], '#3a2a1c', hill(b, 440, 120, '#c9a15a', '#a8803a', 21) + Array.from({ length: 10 }, (_, k) => tree(600 + k * 80, 470, 0.3, '#6a8a3a', k)).join('') + cloud(800, 160, 0.7, '#fff', 3) + `<circle cx="1200" cy="200" r="50" fill="#fff6c8"/>`)}
+        ${[180, 1740].map((x, i) => `<g>${rc(x - 120, 120, 240, 420, '#5a3a22', 6)}${[0, 1, 2].map(r => rc(x - 110, 140 + r * 130, 220, 14, '#8a5a3c')).join('')}${[0, 1, 2].map(r => booksV(x - 104, 136 + r * 130, 210, 40 + r + i * 5)).join('')}${trophy(x, 520, 0.7)}</g>`).join('')}
+        ${planks(0, fl, 1920, 1080 - fl, '#4a2f1c', 29)}<ellipse cx="960" cy="${fl + 180}" rx="620" ry="110" fill="#8a2a2a"/><ellipse cx="960" cy="${fl + 180}" rx="560" ry="90" fill="none" stroke="#c9a24a" stroke-width="5"/>
+        ${deskW(b, 620, 640, 680, '#5a3a22', `<g transform="translate(760,640)">${rc(-40, -30, 80, 30, '#2b2b3a', 8)}${rc(-30, -50, 60, 20, '#2b2b3a', 10)}</g>${lampDesk(b, 1180, 640, '#2f6a4a')}${rc(900, 610, 140, 30, '#fffaf0', 3)}${rc(910, 600, 120, 10, '#e8e2d0', 3)}`)}
+        ${globe(1460, 640, 1)}`;
+      const front = `${clockW(960, 40, 30, '#c9a24a')}${mug(1240, 640, '#fffaf0', true)}${pend(1600, 0, 2, 7, `<line x1="1600" y1="0" x2="1600" y2="60" stroke="#3a2a1c" stroke-width="3"/><path d="M1560 100 Q1600 50 1640 100 Z" fill="#c9a24a"/>`)}${[[300, '#3a1a12'], [1620, '#3a1a12']].map(([x, c]) => chairBack(x, 880, c) + hi(x - 60, 890, 20, 80, 0.12, 8)).join('')}${motes(30, 400, 100, 1100, 600, 211, '#ffe9b0')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { desk: [620, 560, 680, 80], window: [560, 80, 800, 440] } };
+    },
+    /* a 1995 computer store: aisles of beige boxes, a bargain bin, a sale banner, fluorescent light */
+    pcstore() {
+      const b = B(), f = B(), fl = 720;
+      const box = (x, y, w, h, c, s) => blk(x, y, w, h, c, 3) + rc(x + 8, y + 10, w - 16, h * 0.35, lt(c, 0.4), 2) + rc(x + 8, y + h * 0.55, w * 0.5, 8, dk(c, 0.3), 3) + `<path d="M${x + w * 0.6} ${y + h * 0.7} l${w * 0.2} ${-h * 0.15} l0 ${h * 0.2} Z" fill="${dk(c, 0.3)}"/>`;
+      const back = `<rect width="1920" height="${fl}" fill="#dfe6ee"/>${rc(0, 0, 1920, 70, '#3f6a8a')}${rc(0, 70, 1920, 12, '#ffb020')}
+        ${[0, 1, 2, 3].map(r => rc(0, 160 + r * 140, 1920, 14, '#8a96a0') + Array.from({ length: 16 }, (_, k) => box(20 + k * 120, 160 + r * 140 - 100 - (k % 3) * 6, 100, 100 + (k % 3) * 6, ['#e8e2d0', '#d4c8aa', '#3f8fd6', '#e85d4a', '#8e6bd6', '#3ccf7e'][(k + r * 2) % 6])).join('')).join('')}
+        ${rc(600, 90, 720, 50, '#e85d4a', 8)}<text x="960" y="126" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="32" fill="#fff">MULTIMEDIA SALE</text>
+        ${tiles(fl, 7, 16, '#f2efe6', '#dcd6c8', 960)}${[300, 960, 1620].map((x, i) => tube(b, x - 140, 76, 280, i + 50)).join('')}
+        <g transform="translate(960,${fl + 150})">${rc(-260, -110, 520, 200, '#ffd84a', 10)}${rc(-260, -110, 520, 30, '#e8b82a', 10)}<text x="0" y="40" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="40" fill="#8a2a2a">BARGAIN BIN</text></g>`;
+      const front = `${people4(3, 240, 260, 1640, 1080, 0.9, ['#3f8fd6', '#e85d4a', '#5b6478'])}${motes(20, 0, 100, 1920, 700, 221, '#fff')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { bin: [700, 760, 520, 200], shelf: [400, 300, 1100, 300] } };
+    },
+    /* a 1990s Tokyo office meeting room at night: neon city through the glass, a long table, a covered prototype */
+    tokyoroom() {
+      const b = B(), f = B(), fl = 760;
+      const back = `<rect width="1920" height="${fl}" fill="#1a1830"/>${win(b, 60, 60, 1800, 500, [[0, '#0a0a24'], [1, '#2a1a4a']], '#2b2b3a', skyline(560, 160, '#14142e', '#ffd36b', 41, 0.9, 16) + Array.from({ length: 14 }, (_, k) => `<rect class="zglow" data-i="${k}" x="${100 + k * 130}" y="${300 + (k % 4) * 40}" width="${30 + (k % 3) * 20}" height="${60 + (k % 2) * 40}" rx="4" fill="${['#ff4d8d', '#4dd8ff', '#ffd84a', '#7fff8a'][k % 4]}" opacity=".85"/>`).join('') + `<path d="M60 520 H1860" stroke="#3a3a6a" stroke-width="6"/>` + `<g class="zcar" data-sp="220" data-w="2600">${rc(0, 500, 300, 30, '#e8e2d0', 8)}${Array.from({ length: 6 }, (_, k) => rc(20 + k * 46, 506, 30, 16, '#ffd36b', 3)).join('')}</g>`)}
+        ${Array.from({ length: 6 }, (_, k) => rc(60 + k * 360, 60, 14, 500, '#2b2b3a')).join('')}
+        ${planks(0, fl, 1920, 1080 - fl, '#3a2a2a', 33)}
+        <g>${shadow(b, 960, 900, 700, 40, 0.4)}${rc(300, 760, 1320, 40, '#5a3a22', 10)}${rc(300, 790, 1320, 12, '#3a2a1c', 6)}${rc(360, 800, 30, 160, '#3a2a1c')}${rc(1530, 800, 30, 160, '#3a2a1c')}</g>
+        <g transform="translate(960,760)"><path d="M-140 0 Q-150 -150 0 -160 Q150 -150 140 0 Z" fill="#e8e2d0"/><path d="M-140 0 Q-120 -40 -90 -10 Q-60 -40 -30 -10 Q0 -40 30 -10 Q60 -40 90 -10 Q120 -40 140 0" fill="#d4c8aa"/>${hi(-100, -140, 40, 10, 0.4)}</g>
+        ${[500, 1420].map(x => mug(x, 760, '#fffaf0', true)).join('')}${[640, 1280].map(x => rc(x - 60, 740, 120, 20, '#fffaf0', 3)).join('')}${glow(b, 960, 200, 600, '#7f6aff', 0.18)}`;
+      const front = `${Array.from({ length: 24 }, (_, k) => rc(80 + (k % 12) * 150, 20 + Math.floor(k / 12) * 18, 100, 8, '#fff6e0', 3, 'opacity=".7"')).join('')}${rc(1640, 600, 240, 160, '#2b2b3a', 6)}${[0, 1].map(r => rc(1650, 610 + r * 70, 220, 10, '#4a4a5a')).join('')}${booksV(1652, 670, 210, 77, ['#3f6a8a', '#e8e2d0', '#8a96a0', '#c9544b'])}${booksV(1652, 740, 210, 79, ['#3f6a8a', '#e8e2d0', '#8a96a0', '#c9544b'])}${Array.from({ length: 10 }, (_, k) => `<g transform="translate(${420 + k * 120},752)">${rc(-10, -26, 20, 26, '#c9ecff', 4, 'opacity=".7"')}${rc(-8, -12, 16, 10, '#7fc8ff', 2)}${rc(14, -18, 40, 18, '#fffaf0', 2)}</g>`).join('')}${plantV(120, 760, 1.2, '#2b2b3a', 'snake')}${clockW(1760, 120, 40, '#e8e2d0')}${chairBack(500, 900, '#2b2b3a')}${chairBack(1420, 900, '#2b2b3a')}${motes(20, 0, 100, 1920, 700, 231, '#c9b8ff')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { table: [300, 700, 1320, 80] } };
+    },
+    /* a cramped Nvidia-style startup office at 3 AM, 1997: pizza boxes, cots, glowing monitors, a whiteboard countdown */
+    nightoffice() {
+      const b = B(), f = B(), fl = 720;
+      const back = `<rect width="1920" height="${fl}" fill="${b.lg([[0, '#1d2448'], [1, '#2b3460']])}"/>
+        ${win(b, 1460, 80, 380, 300, [[0, '#060a20'], [1, '#18204a']], '#3a4466', starsV(30, 11, 380, 300, 1460, 80) + skyline(380, 60, '#10142e', '#ffd36b', 51, 0.5, 6))}
+        <g>${rc(160, 80, 720, 380, '#eef2f6', 6)}${rc(150, 70, 740, 16, '#8a96a0', 4)}<text x="520" y="180" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="52" fill="#e85d4a">DAYS LEFT</text>${[0, 1, 2, 3, 4].map(k => `<path d="M${220 + k * 60} 260 v120" stroke="#2b3142" stroke-width="8"/>`).join('')}<path d="M200 360 L520 260" stroke="#2b3142" stroke-width="8"/>${[0, 1, 2].map(k => rc(580, 240 + k * 50, 240, 10, '#3f8fd6', 4)).join('')}</g>
+        ${clockW(1100, 160, 54, '#ffd84a')}${corkBoard(980, 260, 300, 180, 23)}
+        ${rc(0, fl - 230, 1920, 24, '#5a6478')}${[200, 620, 1040, 1460].map((x, i) => deskW(b, x - 180, fl - 230, 380, '#8a7a6a', monitorW(b, x - 90, fl - 400, 180, 140, ['#3f8fd6', '#3ccf7e', '#8e6bd6', '#e85d4a'][i]) + mug(x + 140, fl - 230, '#fffaf0', i % 2 === 0))).join('')}
+        ${tiles(fl, 6, 14, '#4a4f6a', '#3a3f5a', 960)}
+        ${[[300, 0], [1500, 1]].map(([x, i]) => `<g transform="translate(${x},${fl + 220})">${rc(-180, -30, 360, 50, '#5a6a3a', 8)}${rc(-180, -40, 360, 20, '#7a8a5a', 8)}${rc(-170, -60, 80, 30, '#fffaf0', 12)}</g>`).join('')}
+        ${Array.from({ length: 6 }, (_, k) => `<g transform="translate(${760 + (k % 3) * 70},${fl + 220 - Math.floor(k / 3) * 20}) rotate(${(k % 3) * 6 - 6})">${rc(-60, -10, 120, 20, '#e8c06a', 3)}${rc(-60, -10, 120, 6, '#c9a04a', 2)}</g>`).join('')}
+        ${glow(b, 960, 500, 520, '#7fb8ff', 0.16)}`;
+      const front = `${motes(30, 0, 100, 1920, 800, 241, '#bfe0ff')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { board: [160, 80, 720, 380], floor: [400, 760, 1100, 250] } };
+    },
+    /* a 1999 basement LAN party: CRTs on folding tables, cable spaghetti, soda cans, posters, a lava lamp */
+    lanparty() {
+      const b = B(), f = B(), fl = 700;
+      const back = `<rect width="1920" height="${fl}" fill="#2a2440"/>${bricks(0, 0, 1920, fl, '#5a4a6a', 3)}
+        ${[[120, '#e85d4a'], [1560, '#3ccf7e']].map(([x, c], i) => poster(x, 80, 240, 320, c, i ? -3 : 3)).join('')}${stringLights(380, 1540, 60, 30, 61)}
+        ${rc(0, fl - 230, 1920, 20, '#8a8a9a')}${[220, 620, 1020, 1420, 1780].map((x, i) => `${crt(x, fl - 230, 1.3, ['#3f8fd6', '#e85d4a', '#3ccf7e', '#8e6bd6', '#ffb020'][i])}${rc(x - 50, fl - 228, 100, 14, '#d4c8aa', 4)}${rc(x + 80, fl - 260, 14, 30, ['#e85d4a', '#3f8fd6', '#3ccf7e'][i % 3], 3)}`).join('')}
+        ${Array.from({ length: 6 }, (_, k) => `<path d="M${100 + k * 320} ${fl - 210} q60 120 160 60 t160 60" stroke="${['#2b2b3a', '#e8e2d0', '#3f8fd6'][k % 3]}" stroke-width="6" fill="none"/>`).join('')}
+        <g transform="translate(1180,${fl - 230})">${rc(-20, -10, 40, 10, '#c9a24a')}<path d="M-16 -10 L-24 -110 Q0 -130 24 -110 L16 -10 Z" fill="#ff7eb6" opacity=".8"/>${[0, 1, 2].map(k => `<circle class="zbub" data-i="${k + 9}" cx="${-6 + k * 6}" cy="${-40 - k * 20}" r="${8 - k}" fill="#ffd84a"/>`).join('')}</g>
+        ${planks(0, fl, 1920, 1080 - fl, '#5a4a3a', 37)}${glow(b, 960, 400, 700, '#7f6aff', 0.2)}`;
+      const front = `${crowd(-20, 1960, 930, 3, 47, 1.4, ['#2b2d4a', '#3b3f6a', '#5a3a2a', '#3a5a3a'], 0)}${motes(20, 0, 100, 1920, 700, 251, '#c9b8ff')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { tables: [100, 400, 1700, 120] } };
+    },
+    /* a 2001 living room: chunky console under a CRT TV, sofa, coffee table, family photos, a cat */
+    living01() {
+      const b = B(), f = B(), fl = 700;
+      const back = `<rect width="1920" height="${fl}" fill="${b.lg([[0, '#4a6a8a'], [1, '#3a5a7a']])}"/>${Array.from({ length: 24 }, (_, k) => rc(k * 80, 0, 4, fl, '#5a7a9a')).join('')}
+        ${[[200, 160], [400, 120], [1500, 150], [1680, 110]].map(([x, y], i) => frameArt(b, x, y, 140, 110, '#c9a24a', i % 2 ? 'sunset' : '')).join('')}
+        ${win(b, 820, 80, 280, 240, [[0, '#0d1238'], [1, '#2a2f6a']], '#e8e2d0', starsV(20, 17, 280, 240, 820, 80))}
+        <g>${rc(660, 380, 600, 320, '#5a3a22', 8)}${rc(690, 400, 540, 280, '#2b2b3a', 20)}${rc(720, 420, 480, 240, b.lg([[0, '#5ec8ff'], [1, '#3f6aff']]), 14)}${rc(740, 560, 200, 60, '#3ccf7e', 6)}<circle cx="1080" cy="480" r="40" fill="#ffd84a"/>${rc(700, 690, 520, 10, '#3a2a1c')}${rc(820, 720, 280, 60, '#1d1d24', 10)}<circle class="zbl" cx="1060" cy="750" r="6" fill="#3ccf7e"/>${rc(860, 734, 120, 8, '#3a3a44', 3)}</g>
+        ${glow(b, 960, 540, 520, '#5ec8ff', 0.35)}${planks(0, fl, 1920, 1080 - fl, '#a0703a', 43)}<ellipse cx="960" cy="${fl + 200}" rx="640" ry="110" fill="#c9544b" opacity=".85"/>
+        ${plantV(180, fl, 1.1, '#e85d4a')}${lampDesk(b, 1500, fl, '#ffb020')}${cat(1640, fl + 40, 0.7, '#ffb020', 3)}`;
+      const front = `${rc(1280, 300, 300, 400, '#6b4a2f', 6)}${[0, 1, 2, 3].map(r => rc(1290, 360 + r * 90, 280, 12, '#8a5a3c') + booksV(1294, 360 + r * 90, 272, 83 + r)).join('')}${Array.from({ length: 14 }, (_, k) => rc(380 + k * 86, 830, 50, 6, '#e8a0a0', 3)).join('')}${[[120, 0], [1780, 1]].map(([x, i]) => pend(x, 40, 2, i + 3, `<path d="M${x - 70} 40 Q${x - 80} 340 ${x - 60} 640 H${x + 60} Q${x + 80} 340 ${x + 70} 40 Z" fill="#c9544b"/>${[0, 1, 2, 3].map(z => `<path d="M${x - 50 + z * 30} 60 V620" stroke="#a03a3a" stroke-width="4"/>`).join('')}`)).join('')}${clockW(560, 120, 40, '#e8e2d0')}${mug(1120, 690, '#ffd84a', true)}<g>${rc(260, 880, 1400, 200, '#3f6a8a', 40)}${rc(260, 840, 1400, 80, '#4a7a9a', 30)}${[0, 1, 2].map(k => rc(320 + k * 440, 860, 400, 60, '#5a8aaa', 24)).join('')}</g>${people4(3, 260, 640, 1280, 1000, 0.75, ['#e85d4a', '#3ccf7e', '#ffd84a'])}${motes(20, 0, 100, 1920, 700, 261, '#bfe8ff')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { tv: [720, 420, 480, 240], console: [820, 720, 280, 60] } };
+    },
+    /* a 2006 university research lab: hoodies, server rack, whiteboards of equations, code on screens */
+    unilab() {
+      const b = B(), f = B(), fl = 720;
+      const back = `<rect width="1920" height="${fl}" fill="${b.lg([[0, '#e8eef6'], [1, '#c9d6e6']])}"/>
+        <g>${rc(80, 60, 760, 340, '#fffaf0', 6)}${rc(70, 50, 780, 14, '#8a96a0')}${Array.from({ length: 9 }, (_, k) => `<text x="${110 + (k % 3) * 250}" y="${120 + Math.floor(k / 3) * 100}" font-family="Geist Mono" font-size="30" fill="${['#2f6fd6', '#e85d4a', '#2b3142'][k % 3]}">${['∇f(x)', 'Σ wᵢxᵢ', 'Ax=b', 'λ→0', 'dy/dx', '∫ e⁻ˣ', 'GPU', 'n=10⁶', 'O(n)'][k]}</text>`).join('')}</g>
+        ${win(b, 1000, 60, 420, 300, [[0, '#7fc8ff'], [1, '#d8f2ff']], '#e8e2d0', tree(1100, 360, 0.7, '#3fbf6a', 2) + tree(1320, 360, 0.6, '#2f9e57', 4) + cloud(1200, 120, 0.5, '#fff', 4))}
+        <g transform="translate(1640,${fl})">${rc(-140, -560, 280, 560, '#2b3142', 8)}${Array.from({ length: 12 }, (_, k) => rc(-124, -540 + k * 44, 248, 36, '#3b4256', 4) + `<circle class="zbl" cx="${-100}" cy="${-522 + k * 44}" r="5" fill="${k % 3 ? '#3ccf7e' : '#ffd84a'}"/>` + rc(-80, -528 + k * 44, 160, 10, '#1d2233', 3)).join('')}</g>
+        ${rc(0, fl - 210, 1520, 24, '#8a96a0')}${[220, 620, 1020].map((x, i) => deskW(b, x - 170, fl - 210, 360, '#c9b28a', monitorW(b, x - 110, fl - 380, 220, 150, ['#2b3142', '#1d2233', '#2b3142'][i]) + mug(x + 130, fl - 210, '#3f8fd6', i === 1))).join('')}
+        ${tiles(fl, 6, 14, '#dfe3e8', '#c9ced6', 960)}${glow(b, 600, 500, 500, '#3ccf7e', 0.12)}`;
+      const front = `${Array.from({ length: 20 }, (_, k) => rc(k * 96, 0, 2, 40, '#a9b4c4')).join('')}${rc(0, 40, 1920, 4, '#a9b4c4')}${Array.from({ length: 8 }, (_, k) => `<path d="M${1500 + k * 10} ${300 + k * 40} q-200 100 -400 ${200 - k * 10}" stroke="${PAL[k]}" stroke-width="5" fill="none"/>`).join('')}${[[880, '#3ccf7e'], [940, '#ffd84a']].map(([x, c]) => poster(x, 420, 50, 60, c, 0)).join('')}${clockW(920, 90, 36, '#e8e2d0')}${corkBoard(1460, 420, 120, 90, 41)}${people4(3, 270, 300, 1100, 1080, 0.85, ['#5b6478', '#3ccf7e', '#8e6bd6'])}${motes(20, 0, 100, 1920, 700, 271, '#fff')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { board: [80, 60, 760, 340], rack: [1500, 160, 280, 560] } };
+    },
+    /* a 2006 game shop: shelves of boxed games and graphics cards, a price board, a demo screen */
+    gameshop() {
+      const b = B(), f = B(), fl = 720;
+      const back = `<rect width="1920" height="${fl}" fill="#2a1a3a"/>${rc(0, 0, 1920, 90, '#e85d4a')}<text x="960" y="62" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="44" fill="#fff">GAMES · HARDWARE</text>
+        ${[0, 1, 2, 3].map(r => rc(60, 180 + r * 130, 1300, 12, '#8a96a0') + Array.from({ length: 20 }, (_, k) => blk(70 + k * 64, 100 + r * 130, 56, 80, PAL[(k + r * 3) % 10], 3) + rc(76 + k * 64, 110 + r * 130, 44, 30, '#fff', 2, 'opacity=".5"')).join('')).join('')}
+        ${monitorW(b, 1440, 120, 400, 260, '#8e6bd6')}${glow(b, 1640, 250, 300, '#b08aff', 0.4)}
+        ${rc(1420, 420, 440, 300, '#1d1a2b', 10)}${Array.from({ length: 6 }, (_, k) => `<g transform="translate(${1480 + (k % 3) * 140},${480 + Math.floor(k / 3) * 120})">${chipG(0, 0, 0.5, '#3ccf7e', k)}${rc(-40, 40, 80, 24, '#ffd84a', 4)}</g>`).join('')}
+        ${tiles(fl, 7, 16, '#3a2a4a', '#2a1a3a', 960)}${[300, 960].map((x, i) => tube(b, x - 140, 96, 280, i + 60)).join('')}`;
+      const front = `${people4(3, 280, 300, 1100, 1080, 0.9, ['#2b2b3a', '#e85d4a', '#3f8fd6'])}${motes(20, 0, 100, 1920, 700, 281, '#fff')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { cards: [1420, 420, 440, 300] } };
+    },
+    /* a 2008 trading floor in a storm: rows of red screens, paper flying, phones, rain on huge windows */
+    crashfloor() {
+      const b = B(), f = B(), fl = 700;
+      const back = `<rect width="1920" height="${fl}" fill="#1a1a2a"/>${win(b, 40, 40, 1840, 280, [[0, '#14182a'], [1, '#2a3048']], '#2b2b3a', skyline(320, 80, '#0f1222', '#ff6b6b', 61, 0.7, 16) + rain(140, 21, 40, 40, 1840, 280, '#9fb8d8', 900))}
+        ${Array.from({ length: 2 }, (_, r) => Array.from({ length: 10 }, (_, k) => `<g transform="translate(${120 + k * 186},${400 + r * 150})">${rc(-80, -60, 160, 100, '#2b2b3a', 6)}${rc(-72, -52, 144, 84, '#3a0a14', 4)}<path d="M-64 -40 L-30 -20 L0 -30 L30 0 L64 26" stroke="#ff4d4d" stroke-width="5" fill="none"/>${rc(-72, -52, 144, 84, '#ff1a3a', 4, 'class="zglow" data-i="' + (k + r * 3) + '" opacity=".15"')}</g>`).join('')).join('')}
+        ${rc(0, fl - 60, 1920, 60, '#3a3a4a')}${tiles(fl, 6, 14, '#2b2b3a', '#22222e', 960)}
+        ${Array.from({ length: 24 }, (_, k) => `<rect class="zconf" data-i="${k + 300}" data-h="1100" x="${(k * 83) % 1920}" y="-40" width="40" height="30" rx="2" fill="#fffaf0"/>`).join('')}`;
+      const front = `${people4(5, 290, 160, 1760, 1080, 0.8, ['#2b3142', '#3b4256', '#5b6478', '#2b3142', '#3b4256'])}${motes(20, 0, 100, 1920, 700, 291, '#ff9a9a')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { screens: [40, 340, 1840, 300] } };
+    },
+    /* a long empty road at dusk: telephone poles, fields, a single walker, mile markers */
+    lonelyroad() {
+      const b = B(), f = B(), hz = 560;
+      const back = `${sky(b, hz, [[0, '#3a2a6a'], [0.5, '#c86a7a'], [1, '#ffb36b']])}<circle cx="960" cy="${hz - 30}" r="80" fill="#ffd36b"/>${glow(b, 960, hz - 30, 360, '#ffb36b', 0.5)}${starsV(30, 23, 1920, 260)}
+        ${hill(b, hz, 50, '#5a3a5a', '#3a2a4a', 31, 0.6)}<rect x="0" y="${hz}" width="1920" height="${1080 - hz}" fill="${b.lg([[0, '#6a5a3a'], [1, '#3a2a1a']])}"/>
+        <polygon points="930,${hz} 990,${hz} 1500,1080 420,1080" fill="#3a3a44"/>${Array.from({ length: 10 }, (_, k) => { const t = Math.pow(k / 10, 1.8), y = hz + t * (1080 - hz), w = 4 + t * 20, h = 8 + t * 60; return rc(960 - w / 2, y, w, h, '#ffd84a', 2); }).join('')}
+        ${Array.from({ length: 8 }, (_, k) => { const t = Math.pow((k + 1) / 9, 1.6), y = hz + t * (1080 - hz), x = 960 - 60 - t * 760, h = 40 + t * 380; return `${rc(x - 3 - t * 6, y - h, 6 + t * 12, h, '#2b1a1a')}${rc(x - 20 - t * 40, y - h + 10, 40 + t * 80, 4 + t * 6, '#2b1a1a')}`; }).join('')}
+        <path d="${Array.from({ length: 8 }, (_, k) => { const t = Math.pow((k + 1) / 9, 1.6), y = hz + t * (1080 - hz), x = 960 - 60 - t * 760, h = 40 + t * 380; return (k ? 'L' : 'M') + `${x.toFixed(0)} ${(y - h + 12).toFixed(0)}`; }).join(' ')}" stroke="#2b1a1a" stroke-width="2" fill="none"/>
+        ${Array.from({ length: 5 }, (_, k) => `<path class="zbird" d="M${400 + k * 70} ${180 + (k % 2) * 26} q10 -10 20 0 q10 -10 20 0" stroke="#2b1a2a" stroke-width="3" fill="none"/>`).join('')}
+        ${Array.from({ length: 40 }, (_, k) => `<path class="zsway" data-i="${k % 9}" d="M${(k * 53) % 1920 < 900 ? (k * 53) % 400 : 1500 + (k * 53) % 420} 1080 q4 -50 12 -80" stroke="#5a4a2a" stroke-width="6" fill="none"/>`).join('')}`;
+      const front = `${Array.from({ length: 60 }, (_, k) => { const t = Math.pow((k % 30 + 1) / 31, 1.5), y = 560 + t * 520, x = k < 30 ? 960 + 40 + t * 820 : 960 - 40 - t * 820, h = 10 + t * 70; return rc(x - 2 - t * 4, y - h, 4 + t * 8, h, '#4a3a2a') + (k % 30 ? rc(Math.min(x, x) - 2, y - h * 0.7, 4 + t * 50, 3 + t * 3, '#4a3a2a') : ''); }).join('')}${Array.from({ length: 50 }, (_, k) => `<path d="M${k < 25 ? 0 : 1100} ${600 + (k % 25) * 20} Q${k < 25 ? 400 : 1500} ${590 + (k % 25) * 20} ${k < 25 ? 850 : 1920} ${600 + (k % 25) * 21}" stroke="${k % 2 ? '#7a6a4a' : '#5a4a2a'}" stroke-width="3" fill="none" opacity=".6"/>`).join('')}<g transform="translate(1500,540)">${rc(-60, -60, 120, 60, '#5a3a3a')}<path d="M-70 -60 L0 -100 L70 -60 Z" fill="#3a2a2a"/>${rc(-40, -40, 20, 20, '#ffd36b')}${rc(20, -40, 20, 20, '#ffd36b')}${rc(40, -120, 14, 40, '#3a2a2a')}<path class="zsteam" data-i="5" d="M47 -130 q-10 -20 0 -40" stroke="#fff" stroke-width="6" fill="none" opacity=".4"/></g>${cloud(400, 120, 1.2, '#8a5a8a', 3)}${cloud(1400, 90, 1, '#8a5a8a', 4)}${Array.from({ length: 6 }, (_, k) => `<g transform="translate(${1180 + k * 120},${720 + k * 50}) scale(${0.4 + k * 0.15})">${rc(-4, -80, 8, 80, '#6b6b6b')}${rc(-30, -110, 60, 30, '#3f8a4a', 4)}${rc(-24, -104, 48, 6, '#fff', 2, 'opacity=".7"')}</g>`).join('')}${motes(30, 0, 200, 1920, 800, 301, '#ffd9a0')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { road: [700, 700, 520, 380] } };
+    },
+    /* a cosy cluttered Toronto grad-student room, 2012: snow outside, an open PC with two glowing cards, posters, mugs */
+    toronto() {
+      const b = B(), f = B(), fl = 720;
+      const back = `<rect width="1920" height="${fl}" fill="${b.lg([[0, '#4a3a5a'], [1, '#5a4a6a']])}"/>
+        ${win(b, 1240, 80, 520, 380, [[0, '#2a3a6a'], [1, '#6a7aaa']], '#e8e2d0', skyline(460, 80, '#3a4a7a', '#ffd36b', 71, 0.6, 8) + Array.from({ length: 80 }, (_, k) => `<circle class="zrain" data-i="${k}" data-sp="60" data-h="380" cx="${1240 + hash(k + 3) * 520}" cy="${80 + hash(k * 7) * 380 - 380}" r="${2 + hash(k) * 3}" fill="#fff"/>`).join(''))}
+        ${[[120, '#3f8fd6'], [420, '#ffb020']].map(([x, c], i) => poster(x, 80, 240, 300, c, i ? 2 : -3)).join('')}${corkBoard(740, 90, 380, 220, 29)}
+        ${rc(100, 440, 1000, 18, '#8a5a3c')}${booksV(110, 440, 980, 31)}
+        ${deskW(b, 300, 560, 1100, '#a0703a', `<g transform="translate(640,560)">${rc(-180, -260, 360, 260, '#2b2b3a', 10)}${rc(-166, -246, 332, 232, '#1d1d24', 6)}${[0, 1].map(k => `<g>${rc(-140, -200 + k * 90, 280, 50, '#2f7a4a', 6)}${rc(-130, -190 + k * 90, 260, 30, '#3ccf7e', 4)}${glow(b, 0, -175 + k * 90, 160, '#3ccf7e', 0.4)}<g class="zspin" data-sp="${600 + k * 200}" transform="translate(${100},${-175 + k * 90})"><circle r="18" fill="#2b2b3a"/><path d="M0 -16 V16 M-16 0 H16" stroke="#8a8a9a" stroke-width="4"/></g></g>`).join('')}</g>${monitorW(b, 920, 380, 300, 180, '#2b3142')}${mug(1260, 560, '#e85d4a', true)}${mug(1320, 560, '#3f8fd6', false)}${lampDesk(b, 400, 560, '#ffb020')}`)}
+        ${planks(0, fl, 1920, 1080 - fl, '#7a5a3a', 47)}${glow(b, 640, 400, 400, '#3ccf7e', 0.2)}`;
+      const front = `${rc(0, 960, 1920, 120, '#3a2a2a')}${cat(1600, 1000, 0.8, '#8a8a9a', 5)}${motes(20, 0, 100, 1920, 700, 311, '#fff')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { pc: [460, 300, 360, 260], monitor: [920, 380, 300, 180] } };
+    },
+    /* a small 2016 San Francisco loft office: whiteboards, bean bags, plants, brick, a big window on the bay */
+    sfloft() {
+      const b = B(), f = B(), fl = 720;
+      const back = `<rect width="1920" height="${fl}" fill="#e8dcc8"/>${bricks(0, 0, 640, fl, '#b0603a', 7)}
+        ${win(b, 700, 60, 1100, 440, [[0, '#7fc8ff'], [1, '#d8f2ff']], '#2b2b3a', hill(b, 440, 80, '#6a8aaa', '#4a6a8a', 41) + `<path d="M760 380 L900 300 L1040 380 M900 300 V420 M1200 380 L1340 300 L1480 380 M1340 300 V420" stroke="#e85d4a" stroke-width="8" fill="none"/><path d="M700 380 H1800" stroke="#e85d4a" stroke-width="10"/>` + cloud(900, 120, 0.8, '#fff', 5) + cloud(1500, 160, 0.6, '#fff', 7))}
+        ${Array.from({ length: 4 }, (_, k) => rc(700 + k * 275, 60, 10, 440, '#2b2b3a')).join('')}
+        <g>${rc(60, 120, 520, 320, '#fffaf0', 6)}${Array.from({ length: 6 }, (_, k) => `<circle cx="${140 + (k % 3) * 160}" cy="${200 + Math.floor(k / 3) * 120}" r="30" fill="none" stroke="${['#2f6fd6', '#e85d4a', '#3ccf7e'][k % 3]}" stroke-width="5"/>`).join('')}<path d="M170 200 H270 M330 200 H430 M170 320 H270 M330 320 H430 M140 230 V290" stroke="#2b3142" stroke-width="4"/></g>
+        ${planks(0, fl, 1920, 1080 - fl, '#c9a06a', 53)}${[[300, '#e85d4a'], [1500, '#3f8fd6'], [1720, '#ffb020']].map(([x, c]) => `<ellipse cx="${x}" cy="${fl + 120}" rx="110" ry="70" fill="${c}"/><ellipse cx="${x - 20}" cy="${fl + 90}" rx="50" ry="20" fill="#fff" opacity=".2"/>`).join('')}
+        ${plantV(620, fl, 1.3, '#c98a4a')}${plantV(1860, fl, 1.1, '#3ccf7e', 'snake')}${stringLights(700, 1800, 30, 20, 91)}`;
+      const front = `${mug(240, 1010, '#e85d4a', true)}${clockW(560, 520, 34, '#2b2b3a')}${Array.from({ length: 5 }, (_, k) => `<path class="zbird" d="M${900 + k * 64} ${140 + (k % 2) * 24} q10 -10 20 0 q10 -10 20 0" stroke="#2b2b3a" stroke-width="3" fill="none"/>`).join('')}${motes(30, 600, 100, 1300, 700, 321, '#fff')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { floor: [600, 740, 900, 300], board: [60, 120, 520, 320] } };
+    },
+    /* a vast night port: container ships, cranes, queues of trucks, glowing chip crates */
+    port() {
+      const b = B(), f = B(), wl = 640;
+      const back = `${sky(b, wl, [[0, '#0b0a24'], [1, '#2a2a6a']])}${starsV(60, 31, 1920, 400)}<circle cx="300" cy="140" r="50" fill="#fff6c8"/>
+        ${skyline(wl - 40, 60, '#14142e', '#ffd36b', 81, 0.5, 20)}${[300, 900, 1500].map((x, i) => crane2(x, wl, ['#e85d4a', '#ffb020', '#3f8fd6'][i], i + 1)).join('')}
+        <rect x="0" y="${wl}" width="1920" height="${1080 - wl}" fill="${b.lg([[0, '#1a2a4a'], [1, '#0a1428']])}"/>${Array.from({ length: 30 }, (_, k) => `<path class="zsway" data-i="${k % 9}" d="M${(k * 131) % 1920} ${wl + 20 + (k * 37) % 120} q20 -6 40 0" stroke="#5a7aaa" stroke-width="3" fill="none" opacity=".5"/>`).join('')}
+        ${ship(960, wl + 40, 1.1, '#2b3142', 3)}
+        ${rc(0, 840, 1920, 240, '#3a3a44')}${Array.from({ length: 6 }, (_, k) => `<g class="zcar" data-sp="${80 + k * 6}" data-w="2400" data-o="${k * 400}"><g transform="translate(0,930)">${rc(0, -80, 220, 80, ['#e85d4a', '#3f8fd6', '#ffb020'][k % 3], 6)}${rc(220, -60, 70, 60, '#eef2f6', 6)}<circle cx="40" cy="4" r="18" fill="#2b2b3a"/><circle cx="240" cy="4" r="18" fill="#2b2b3a"/><text x="110" y="-30" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="22" fill="#fff">CHIPS</text></g></g>`).join('')}
+        ${Array.from({ length: 10 }, (_, k) => lamppost(b, 100 + k * 200, 840, '#ffd36b', k + 20)).join('')}${glow(b, 960, 600, 500, '#3ccf7e', 0.18)}`;
+      const front = `${motes(30, 0, 200, 1920, 700, 331, '#c9ffd8')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { ship: [580, 480, 760, 200] } };
+    },
+    /* a huge arena keynote (different from Ep 3's): curved LED wall, catwalk, spotlights on trusses, a sea of phones */
+    arena() {
+      const b = B(), f = B();
+      const back = `<rect width="1920" height="1080" fill="${b.lg([[0, '#05050f'], [1, '#120a2a']])}"/>
+        <path d="M120 540 Q960 380 1800 540 V140 Q960 0 120 140 Z" fill="#0a0a1a"/><path d="M160 520 Q960 370 1760 520 V160 Q960 30 160 160 Z" fill="${b.lg([[0, '#0f3a2a'], [0.5, '#1a6a4a'], [1, '#0a2a1a']], [0, 0, 1, 0])}"/>
+        ${Array.from({ length: 30 }, (_, k) => `<rect class="zglow" data-i="${k}" x="${200 + k * 52}" y="${200 + Math.abs(15 - k) * 4}" width="40" height="${180 - Math.abs(15 - k) * 2}" fill="#3ccf7e" opacity=".25"/>`).join('')}
+        ${rc(0, 40, 1920, 30, '#2b2b3a')}${Array.from({ length: 24 }, (_, k) => `<path d="M${k * 80} 40 L${k * 80 + 40} 70 L${k * 80 + 80} 40" stroke="#3b3b4a" stroke-width="4" fill="none"/>`).join('')}
+        ${[200, 520, 840, 1080, 1400, 1720].map((x, i) => laser(b, x, 70, 900, ['#ffffff', '#7fe8ff', '#3ccf7e'][i % 3], i, 18)).join('')}
+        <polygon points="760,560 1160,560 1360,1080 560,1080" fill="#1d1d2e"/>${rc(560, 540, 800, 30, '#2b2b3a')}${bulbs(580, 548, 1340, 548, 30, '#3ccf7e', 3)}
+        ${glow(b, 960, 640, 300, '#ffffff', 0.3)}`;
+      const front = `${Array.from({ length: 12 }, (_, k) => `<rect class="zflk" data-i="${k + 70}" x="${160 + k * 133}" y="160" width="133" height="360" fill="#000" opacity="0"/>`).join('')}${motes(30, 300, 100, 1300, 500, 401, '#bfffd8')}${crowd(-20, 1960, 760, 7, 51, 1.3, ['#1d1a3a', '#2b2d4a', '#151530'], 0)}${Array.from({ length: 30 }, (_, k) => `<rect class="zbl" x="${(k * 67) % 1900}" y="${760 + (k % 5) * 50}" width="16" height="26" rx="3" fill="#bfe8ff"/>`).join('')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { wall: [160, 160, 1600, 360], stage: [560, 540, 800, 300] } };
+    },
+    /* a medieval castle built of server racks with a moat of glowing code; banners, a drawbridge, rival knights */
+    castle() {
+      const b = B(), f = B(), gl = 760;
+      const tower = (x, w, h, c) => `${rc(x, gl - h, w, h, c)}${Array.from({ length: Math.floor(h / 50) }, (_, r) => Array.from({ length: Math.floor(w / 40) }, (_, k) => rc(x + 6 + k * 40, gl - h + 10 + r * 50, 28, 36, '#1d2233', 3) + `<circle class="zbl" cx="${x + 14 + k * 40}" cy="${gl - h + 20 + r * 50}" r="3" fill="${(r + k) % 3 ? '#3ccf7e' : '#ffd84a'}"/>`).join('')).join('')}${Array.from({ length: Math.floor(w / 40) }, (_, k) => rc(x + k * 40, gl - h - 30, 26, 30, c)).join('')}`;
+      const back = `${sky(b, gl, [[0, '#2a1a5a'], [1, '#8a5aa8']])}${starsV(40, 41, 1920, 400)}<circle cx="1600" cy="140" r="60" fill="#fff6c8"/>${cloud(400, 160, 1, '#b08ad8', 3)}
+        ${tower(560, 240, 520, '#3b4256')}${tower(1120, 240, 520, '#3b4256')}${tower(800, 320, 380, '#4a5266')}${rc(800, gl - 160, 320, 160, '#2b2b3a')}<path d="M840 ${gl} V${gl - 120} Q960 ${gl - 200} 1080 ${gl - 120} V${gl} Z" fill="#1a1a22"/>
+        ${[620, 1180].map((x, i) => `<path d="M${x + 60} ${gl - 550} V${gl - 640}" stroke="#2b2b3a" stroke-width="6"/>` + pend(x + 60, gl - 640, 4, i, `<path d="M${x + 60} ${gl - 640} h90 l-20 24 l20 24 h-90 Z" fill="#3ccf7e"/>`)).join('')}
+        <rect x="0" y="${gl}" width="1920" height="140" fill="${b.lg([[0, '#0a3a2a'], [1, '#1a6a4a']])}"/>${Array.from({ length: 40 }, (_, k) => `<text class="zglow" data-i="${k}" x="${(k * 97) % 1920}" y="${gl + 30 + (k % 4) * 30}" font-family="Geist Mono" font-size="20" fill="#7fffb0" opacity=".8">${['{ }', '01', 'cu', '<<<', '>>>', 'f()', '10'][k % 7]}</text>`).join('')}
+        <path d="M860 ${gl} L1060 ${gl - 40}" stroke="#6b4a2f" stroke-width="24"/>${[0, 1].map(k => `<path d="M${860 + k * 200} ${gl - k * 40} L${960} ${gl - 200}" stroke="#2b2b3a" stroke-width="4"/>`).join('')}
+        <rect x="0" y="${gl + 140}" width="1920" height="${1080 - gl - 140}" fill="${b.lg([[0, '#4a6a3a'], [1, '#2a4a2a']])}"/>`;
+      const knight = (x, c, i) => `<g transform="translate(${x},1000)"><g class="zbob" data-i="${i}">${rc(-30, -120, 60, 90, '#c9ccd6', 10)}${rc(-34, -170, 68, 56, '#a9b0bc', 20)}${rc(-24, -150, 48, 8, '#2b2b3a', 3)}${rc(-6, -200, 12, 34, c, 4)}${rc(-30, -30, 24, 30, '#8a96a0')}${rc(6, -30, 24, 30, '#8a96a0')}<path d="M40 -150 V-40" stroke="#8a96a0" stroke-width="6"/>${rc(-70, -110, 40, 60, c, 10)}</g></g>`;
+      const front = `${knight(260, '#e85d4a', 1)}${knight(420, '#3f8fd6', 2)}${knight(1400, '#ffb020', 3)}${motes(20, 0, 100, 1920, 700, 341, '#c9ffd8')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { gate: [840, 560, 240, 200] } };
+    },
+    /* a neon-lit tattoo parlour: flash art on the walls, a chair, a lamp, a mirror */
+    tattoo() {
+      const b = B(), f = B(), fl = 720;
+      const flash = (x, y, i) => rc(x, y, 130, 160, '#fffaf0', 3) + `<g transform="translate(${x + 65},${y + 80})">${[`<path d="M0 -40 Q40 -40 30 0 Q20 30 0 40 Q-20 30 -30 0 Q-40 -40 0 -40 Z" fill="#e85d4a"/>`, `<path d="M-40 0 L0 -40 L40 0 L0 40 Z" fill="#3f8fd6"/>`, `<circle r="34" fill="#ffb020"/><circle r="16" fill="#e85d4a"/>`, `<path d="M-40 20 Q0 -60 40 20" stroke="#3ccf7e" stroke-width="12" fill="none"/>`][i % 4]}</g>`;
+      const back = `<rect width="1920" height="${fl}" fill="#1a1020"/>${bricks(0, 0, 1920, fl, '#3a1a2a', 13)}
+        ${Array.from({ length: 12 }, (_, k) => flash(80 + (k % 6) * 160, 60 + Math.floor(k / 6) * 190, k)).join('')}
+        ${neon(1500, 160, 'INK', '#ff4dd8', 110, 4)}${neon(1500, 290, 'OPEN', '#4dd8ff', 60, 6)}
+        ${rc(1100, 380, 300, 300, '#8a96a0', 10)}${rc(1116, 396, 268, 268, b.lg([[0, '#3a3a5a'], [1, '#1a1a2a']]), 6)}<path d="M1140 420 L1240 640" stroke="#fff" stroke-width="10" opacity=".2"/>
+        ${planks(0, fl, 1920, 1080 - fl, '#2a1a1a', 59)}
+        <g transform="translate(700,${fl + 200})">${shadow(b, 0, 40, 300, 30, 0.5)}${rc(-260, -120, 420, 70, '#2b2b3a', 30)}${rc(120, -230, 70, 160, '#2b2b3a', 26)}${rc(-20, -50, 40, 90, '#8a96a0')}${rc(-100, 40, 200, 16, '#8a96a0', 6)}</g>
+        ${cagedLamp(b, 520, 0, 140, '#ff9be0', 1)}${glow(b, 1500, 200, 400, '#ff4dd8', 0.3)}`;
+      const front = `${clockW(900, 640, 30, '#ff9be0')}${mug(300, 700, '#2b2b3a', true)}${bulbs(80, 470, 1060, 470, 20, '#ffd84a', 13)}${Array.from({ length: 6 }, (_, k) => `<rect class="zflk" data-i="${k + 80}" x="${1340 + k * 50}" y="60" width="50" height="260" fill="#000" opacity="0"/>`).join('')}<g transform="translate(1100,1000)">${rc(-120, -60, 240, 60, '#3a3a44', 8)}${Array.from({ length: 6 }, (_, k) => `<circle cx="${-90 + k * 36}" cy="-74" r="12" fill="${PAL[k]}"/>`).join('')}</g>${motes(20, 0, 100, 1920, 700, 351, '#ffb8e8')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { chair: [440, 800, 460, 120] } };
+    },
+    /* a warm wooden university lecture hall: tiered rows of students, a lectern, a projector screen */
+    lecture() {
+      const b = B(), f = B();
+      const back = `<rect width="1920" height="1080" fill="${b.lg([[0, '#6a3a2a'], [1, '#3a1f16']])}"/>${Array.from({ length: 20 }, (_, k) => rc(k * 100, 0, 96, 420, k % 2 ? '#7a4a32' : '#6e422c')).join('')}
+        ${rc(560, 60, 800, 360, '#fffaf0', 6)}${rc(560, 60, 800, 360, b.lg([[0, '#fffaf0'], [1, '#e8e2d0']]), 6)}${glow(b, 960, 240, 500, '#fff6c8', 0.25)}
+        <g transform="translate(960,560)">${rc(-90, -120, 180, 120, '#5a3a22', 8)}${rc(-100, -130, 200, 20, '#8a5a3c', 6)}<path d="M0 -130 L40 -170" stroke="#2b2b3a" stroke-width="5"/><circle cx="44" cy="-174" r="8" fill="#2b2b3a"/></g>
+        ${Array.from({ length: 6 }, (_, r) => rc(0, 600 + r * 80, 1920, 80, r % 2 ? '#8a5a3c' : '#7a4a32') + rc(0, 600 + r * 80, 1920, 8, '#5a3a22')).join('')}
+        ${crowd(-20, 1960, 600, 6, 61, 1.25, ['#3f8fd6', '#e85d4a', '#3ccf7e', '#ffb020', '#8e6bd6', '#e8e2d0'], 0)}
+        ${[200, 1720].map((x, i) => lampDesk(b, x, 420, '#ffb020')).join('')}`;
+      const front = `${clockW(1820, 120, 40, '#e8e2d0')}${bulbs(560, 440, 1360, 440, 24, '#ffd36b', 17)}${Array.from({ length: 6 }, (_, k) => `<rect class="zflk" data-i="${k + 90}" x="${560 + k * 133}" y="60" width="133" height="360" fill="#000" opacity="0"/>`).join('')}${motes(30, 0, 100, 1920, 700, 361, '#ffe9b0')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { screen: [560, 60, 800, 360] } };
+    },
+    /* a storm-lashed cliff at night: a lighthouse made of chips, huge waves, lightning */
+    stormcliff() {
+      const b = B(), f = B();
+      const back = `<rect width="1920" height="1080" fill="${b.lg([[0, '#0a0a1a'], [1, '#1a2a3a']])}"/>${cloud(300, 120, 2, '#2a2a3a', 3)}${cloud(1100, 80, 2.4, '#22222e', 4)}${cloud(1700, 160, 1.8, '#2a2a3a', 5)}
+        <path class="zglow" data-i="7" d="M1300 0 L1240 200 L1300 200 L1220 420" stroke="#fff6c8" stroke-width="8" fill="none" opacity=".9"/>
+        <path d="M0 640 L300 560 L620 600 L760 700 L760 1080 L0 1080 Z" fill="#2a2a34"/><path d="M0 660 L300 580 L620 620 L740 700" stroke="#3a3a48" stroke-width="10" fill="none"/>
+        <g transform="translate(360,580)">${rc(-50, -360, 100, 360, '#fffaf0')}${[0, 1, 2].map(k => rc(-50, -300 + k * 100, 100, 40, '#e85d4a')).join('')}${rc(-70, -400, 140, 50, '#2b2b3a', 6)}${chipG(0, -430, 0.6, '#3ccf7e', 4)}<path d="M-70 -400 Q0 -480 70 -400 Z" fill="#2b2b3a"/></g>
+        ${laser(b, 360, 150, 1400, '#fff6c8', 2, 30)}
+        <rect x="0" y="760" width="1920" height="320" fill="${b.lg([[0, '#1f3a5a'], [1, '#0a1a2a']])}"/>${Array.from({ length: 14 }, (_, k) => `<path class="zsway" data-i="${k % 9}" d="M${700 + k * 90} ${800 + (k % 3) * 60} q40 -50 80 0 q40 -50 80 0" stroke="#bfe0ff" stroke-width="6" fill="none" opacity=".6"/>`).join('')}
+        ${rain(160, 31, 0, 0, 1920, 1080, '#9fb8d8', 1200)}`;
+      const front = `${Array.from({ length: 50 }, (_, k) => `<ellipse cx="${(k * 37) % 760}" cy="${700 + (k * 53) % 380}" rx="${20 + (k % 5) * 10}" ry="${12 + (k % 4) * 6}" fill="${k % 2 ? '#3a3a48' : '#30303c'}"/>`).join('')}${Array.from({ length: 50 }, (_, k) => `<circle class="zbub" data-i="${k + 50}" cx="${800 + (k * 97) % 1100}" cy="${700 + (k * 31) % 120}" r="${3 + k % 4}" fill="#d8ecff"/>`).join('')}${Array.from({ length: 30 }, (_, k) => `<path class="zsway" data-i="${k % 9}" d="M${20 + k * 24} ${620 - Math.abs(15 - k) * 2} q4 -30 10 -46" stroke="#4a5a3a" stroke-width="5" fill="none"/>`).join('')}${Array.from({ length: 4 }, (_, k) => `<path class="zbird" d="M${1000 + k * 64} ${300 + (k % 2) * 24} q10 -10 20 0 q10 -10 20 0" stroke="#2b2b3a" stroke-width="3" fill="none"/>`).join('')}<path d="M1000 1080 Q1200 700 1500 760 Q1700 800 1920 680 V1080 Z" fill="#2a5a8a" opacity=".85"/><path d="M1000 1080 Q1200 720 1500 780" stroke="#fff" stroke-width="12" fill="none" opacity=".5"/>${motes(30, 0, 100, 1920, 900, 371, '#bfe0ff')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { sea: [800, 760, 1100, 300], tower: [300, 160, 120, 420] } };
+    },
+    /* a quiet glass HQ lobby at dawn: tall glass, a long reception desk, a single nameplate, plants, empty */
+    hqdawn() {
+      const b = B(), f = B(), fl = 760;
+      const back = `${sky(b, fl, [[0, '#5a7ab8'], [0.6, '#e8a8b8'], [1, '#ffd8b0']])}${skyline(fl - 100, 90, '#8aa0c8', '#fff6c8', 91, 0.7, 14)}
+        ${Array.from({ length: 10 }, (_, k) => rc(k * 200, 0, 14, fl, '#3a4a6a') + rc(k * 200 + 14, 0, 186, fl, '#ffffff', 0, 'opacity=".06"')).join('')}${rc(0, 300, 1920, 10, '#3a4a6a')}
+        ${Array.from({ length: 12 }, (_, k) => `<path d="M${k * 180} 0 L${k * 180 + 300} ${fl}" stroke="#fff" stroke-width="20" opacity=".05"/>`).join('')}
+        ${tiles(fl, 7, 14, '#e8e6ee', '#d4d2dc', 960)}
+        <g>${shadow(b, 960, fl + 160, 560, 26, 0.3)}${rc(460, fl - 40, 1000, 180, '#2b3142', 14)}${rc(460, fl - 50, 1000, 26, '#eef2f6', 10)}${hi(480, fl - 46, 500, 6, 0.4)}${rc(900, fl - 90, 120, 40, '#c9a24a', 4)}${rc(910, fl - 84, 100, 28, '#2b2b3a', 2)}</g>
+        ${plantV(300, fl + 100, 1.6, '#2b3142', 'snake')}${plantV(1620, fl + 100, 1.6, '#2b3142', 'snake')}${glow(b, 960, 300, 600, '#ffd8b0', 0.3)}`;
+      const front = `${Array.from({ length: 40 }, (_, k) => `<circle cx="${50 + (k % 20) * 96}" cy="${16 + Math.floor(k / 20) * 30}" r="7" fill="#fff6e0"/>`).join('')}${Array.from({ length: 30 }, (_, k) => rc(100 + k * 60, 900, 30, 120, '#fff', 0, 'opacity=".05"')).join('')}${[0, 1, 2, 3, 4, 5].map(k => `<g transform="translate(${200 + k * 300},1000)">${rc(-6, -110, 12, 110, '#8a96a0', 4)}${rc(-60, -90, 120, 14, '#c9ccd6', 6, 'opacity=".6"')}${rc(-6, -116, 12, 10, '#3ccf7e', 3)}</g>`).join('')}${[[300, '#3a4a6a'], [1620, '#3a4a6a']].map(([x, c]) => rc(x - 160, 820, 320, 80, c, 20) + rc(x - 160, 790, 320, 50, dk(c, -0.2), 20)).join('')}${clockW(1760, 120, 40, '#eef2f6')}${Array.from({ length: 4 }, (_, k) => `<path class="zbird" d="M${400 + k * 64} ${160 + (k % 2) * 24} q10 -10 20 0 q10 -10 20 0" stroke="#2b2b3a" stroke-width="3" fill="none"/>`).join('')}${motes(30, 0, 100, 1920, 700, 381, '#fff')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { desk: [460, 660, 1000, 180], plate: [900, 670, 120, 40] } };
+    },
+    /* Kentucky in spring, 2019: the school with a new brick building, blossom trees, kids running, bunting */
+    kyspring() {
+      const b = B(), f = B(), fl = 760;
+      const back = `${sky(b, fl, [[0, '#6ac0ff'], [1, '#d8f2ff']])}${cloud(300, 120, 1, '#fff', 6)}${cloud(1200, 90, 1.3, '#fff', 8)}
+        ${hill(b, 540, 140, '#7ac868', '#5aa850', 17)}${Array.from({ length: 24 }, (_, k) => tree(80 + k * 78, 580 + (k % 3) * 10, 0.32, ['#ff9ec0', '#3fbf6a', '#ffc0d8'][k % 3], k)).join('')}
+        <g>${bricks(560, 360, 800, 400, '#b0503a', 11)}<path d="M520 370 L960 220 L1400 370 Z" fill="#3a3a4a"/>${[0, 1, 2, 3, 4].map(k => win(b, 620 + k * 150, 430, 90, 110, [[0, '#9fd8ff'], [1, '#d8f2ff']], '#fffaf0')).join('')}${door(900, 600, 120, 160, '#2f6a4a')}${rc(880, 580, 160, 14, '#e8e2d0')}${bunting(560, 1360, 370, 30, PAL)}</g>
+        <rect x="0" y="${fl}" width="1920" height="${1080 - fl}" fill="${b.lg([[0, '#7ac868'], [1, '#4a8a48']])}"/>${rc(860, fl, 200, 320, '#d8c8a8')}
+        ${Array.from({ length: 6 }, (_, k) => `<g class="zbob" data-i="${k}">${person({ x: 300 + k * 260 + (k > 2 ? 200 : 0), y: 960, s: 0.5, seed: 400 + k, pose: ['cheer', 'wave', 'stand'][k % 3], mood: 'smile', hairStyle: ['long', 'bun', 'short'][k % 3] })}</g>`).join('')}
+        ${Array.from({ length: 5 }, (_, k) => `<path class="zbird" d="M${200 + k * 70} ${160 + (k % 2) * 26} q10 -10 20 0 q10 -10 20 0" stroke="#2b2b3a" stroke-width="3" fill="none"/>`).join('')}`;
+      const front = `${tree(80, 1080, 2.2, '#ff9ec0', 9)}${confetti(30, 71, 0, 1920, 1100)}${motes(20, 0, 200, 1920, 600, 391, '#fff')}${vignette(f)}`;
+      return { back: b.svg(back), front: f.svg(front), R: { school: [560, 220, 800, 540] } };
+    }
+  });
+
   function goldtownV(night) {
     const b = B(), f = B(), fl = 760;
     const wood = ['#b0703a', '#c98a4a', '#a0602e', '#d49a5a', '#b87a40'];
@@ -1409,6 +1915,44 @@ window.SETS = function (K, opt) {
     darkfield:  { from: [0.8, -0.7], key: '#d8e0ff', amb: '#14243a', ambK: 0.42, rim: 0.9, shade: 0.65, cast: 0.4 },
     parade:     { from: [0.6, -0.6], key: '#ffd08a', amb: '#8a3a7a', ambK: 0.28, rim: 0.9, shade: 0.5, cast: 0.8 }
   };
+  Object.assign(LIGHTS, {   // Ep 4 worlds
+    arrivals: { from: [0, -1], key: '#fff0c4', amb: '#3a4a7a', ambK: 0.28, rim: 0.7, shade: 0.45, cast: 0.7 },
+    reformbath: { from: [0, -1], key: '#e8fff8', amb: '#8aa89a', ambK: 0.22, rim: 0.55, shade: 0.45, cast: 0.8 },
+    diner93: { from: [0.2, -1], key: '#ffcf7a', amb: '#8a2a3a', ambK: 0.3, rim: 0.85, shade: 0.5, cast: 0.7 },
+    taiwan60: { from: [-0.8, -0.4], key: '#ffc08a', amb: '#ff9a6b', ambK: 0.24, rim: 0.9, shade: 0.45, cast: 0.9 },
+    canal: { from: [0.8, -0.6], key: '#fff1b0', amb: '#ffb36b', ambK: 0.22, rim: 0.9, shade: 0.45, cast: 0.8 },
+    tacoma: { from: [0, -1], key: '#d8e4f0', amb: '#6a7688', ambK: 0.3, rim: 0.45, shade: 0.4, cast: 0.5 },
+    kentucky: { from: [0.6, -0.9], key: '#fffbe8', amb: '#bfe0ff', ambK: 0.1, rim: 0.6, shade: 0.3, cast: 1 },
+    dorm70: { from: [0, -1], key: '#ffe39a', amb: '#8a7a4a', ambK: 0.26, rim: 0.75, shade: 0.5, cast: 0.8 },
+    tobacco: { from: [0.9, -0.8], key: '#fff8c8', amb: '#c9a86a', ambK: 0.16, rim: 0.85, shade: 0.4, cast: 1 },
+    corridor70: { from: [0, -1], key: '#fffbe8', amb: '#c9b48a', ambK: 0.16, rim: 0.5, shade: 0.35, cast: 0.8 },
+    oregon: { from: [0.3, -0.4], key: '#ffc08a', amb: '#5a5aa8', ambK: 0.3, rim: 0.85, shade: 0.5, cast: 0.6 },
+    kitchen70: { from: [-0.6, -0.8], key: '#fff3c4', amb: '#e8c070', ambK: 0.18, rim: 0.6, shade: 0.35, cast: 0.8 },
+    gym: { from: [0, -1], key: '#fff6d8', amb: '#5a6a8a', ambK: 0.2, rim: 0.7, shade: 0.4, cast: 0.9 },
+    dinerKitchen: { from: [-0.4, -1], key: '#fff3e0', amb: '#bcc7c0', ambK: 0.18, rim: 0.6, shade: 0.4, cast: 0.8 },
+    eelab: { from: [0, -1], key: '#d8ffe0', amb: '#8aaa84', ambK: 0.2, rim: 0.65, shade: 0.4, cast: 0.8 },
+    chipoffice: { from: [0, -1], key: '#fffbe8', amb: '#c9b28a', ambK: 0.16, rim: 0.55, shade: 0.35, cast: 0.8 },
+    vcoffice: { from: [0.1, -0.7], key: '#ffcf8a', amb: '#6a4a2f', ambK: 0.3, rim: 0.85, shade: 0.5, cast: 0.8 },
+    pcstore: { from: [0, -1], key: '#f4fffb', amb: '#c9d6e6', ambK: 0.14, rim: 0.55, shade: 0.3, cast: 0.8 },
+    tokyoroom: { from: [0, -0.6], key: '#c9b8ff', amb: '#2a1a4a', ambK: 0.36, rim: 0.9, shade: 0.55, cast: 0.6 },
+    nightoffice: { from: [0, 0.3], key: '#9fc8ff', amb: '#2b3460', ambK: 0.34, rim: 0.85, shade: 0.55, cast: 0.6 },
+    lanparty: { from: [0, -0.6], key: '#c9b8ff', amb: '#3a2a5a', ambK: 0.32, rim: 0.85, shade: 0.5, cast: 0.6 },
+    living01: { from: [-0.2, -0.3], key: '#9fe0ff', amb: '#3a5a7a', ambK: 0.28, rim: 0.85, shade: 0.5, cast: 0.6 },
+    unilab: { from: [0.4, -0.8], key: '#ffffff', amb: '#c9d6e6', ambK: 0.12, rim: 0.55, shade: 0.3, cast: 0.8 },
+    gameshop: { from: [0, -1], key: '#e8d8ff', amb: '#3a2a4a', ambK: 0.3, rim: 0.8, shade: 0.5, cast: 0.7 },
+    crashfloor: { from: [0, -0.4], key: '#ff9a9a', amb: '#2a1a2a', ambK: 0.36, rim: 0.9, shade: 0.6, cast: 0.5 },
+    lonelyroad: { from: [0, -0.3], key: '#ffc08a', amb: '#6a3a6a', ambK: 0.3, rim: 0.95, shade: 0.55, cast: 0.9 },
+    toronto: { from: [-0.4, 0.2], key: '#b8ffd0', amb: '#4a3a5a', ambK: 0.3, rim: 0.85, shade: 0.5, cast: 0.6 },
+    sfloft: { from: [0.7, -0.6], key: '#fffbe8', amb: '#e8dcc8', ambK: 0.12, rim: 0.65, shade: 0.3, cast: 0.9 },
+    port: { from: [0, -0.6], key: '#c9ffd8', amb: '#1a2a4a', ambK: 0.36, rim: 0.85, shade: 0.55, cast: 0.6 },
+    arena: { from: [0, -1], key: '#ffffff', amb: '#1a3a2a', ambK: 0.3, rim: 0.95, shade: 0.55, cast: 0.9 },
+    castle: { from: [0.6, -0.8], key: '#fff6c8', amb: '#5a3a8a', ambK: 0.3, rim: 0.85, shade: 0.5, cast: 0.6 },
+    tattoo: { from: [0.5, -0.6], key: '#ff9be0', amb: '#3a1a2a', ambK: 0.34, rim: 0.95, shade: 0.55, cast: 0.6 },
+    lecture: { from: [0, -0.8], key: '#ffe9b0', amb: '#6a3a2a', ambK: 0.3, rim: 0.8, shade: 0.5, cast: 0.8 },
+    stormcliff: { from: [-0.6, -0.8], key: '#d8e8ff', amb: '#1a2a3a', ambK: 0.4, rim: 0.95, shade: 0.65, cast: 0.4 },
+    hqdawn: { from: [0, -0.6], key: '#ffd8b0', amb: '#8aa0c8', ambK: 0.2, rim: 0.8, shade: 0.4, cast: 0.8 },
+    kyspring: { from: [0.6, -0.9], key: '#fffbe8', amb: '#d8f2ff', ambK: 0.1, rim: 0.6, shade: 0.3, cast: 1 }
+  });
   /** A flat diagram stage: soft light from above, tinted toward the stage colour. */
   const stageLight = c => ({ from: [-0.3, -1], key: '#ffffff', amb: c, ambK: 0.16, rim: 0.55, shade: 0.3, cast: 0.6 });
   tl.to({ p: 0 }, { p: 1, duration: DUR, ease: 'none', onUpdate() { update(this.time()); } }, 0);

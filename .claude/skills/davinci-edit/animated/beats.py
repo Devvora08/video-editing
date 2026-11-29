@@ -19,7 +19,7 @@ for n, c in enumerate(script['chapters']):
     out, moods, k = [], [], 0
     for b in c['beats']:
         m = len(clean(b['line'])); ws = words[k:k + m]; k += m
-        out.append({'s': ws[0]['s'], 'e': ws[-1]['e'], 'stage': b['stage'], 'words': [w['s'] for w in ws]})
+        out.append({'s': ws[0]['s'], 'e': ws[-1]['e'], 'stage': b['stage'], 'words': [w['s'] for w in ws], 'txt': [w['t'] for w in ws]})
         for t in TAG.finditer(b['line']):
             if t.group(1).strip().upper().startswith('CHECK'): continue
             wi = min(len(clean(b['line'][:t.start()])), m - 1)

@@ -24,6 +24,11 @@ out = os.path.join(V, f'{name}-{tag}.mp4')
 # fades 0.8 s in/out, ducks under the voice, and is mixed into the chapter audio before levelling.
 ambf = os.path.join(B, 'amb.json')
 beds = json.load(open(ambf)) if os.path.exists(ambf) else []
+if not beds:   # or per page: const AMB = [[start, end, "amb-x.mp3", vol], ...] in chapter time (shifted by the chapter's g0)
+    import re
+    for c in CH:
+        pg = open(os.path.join(B, f"ch{c['n']}", 'page.html'), encoding='utf-8').read(); m = re.search(r'const AMB = (\[[\s\S]*?\]);', pg)
+        if m: beds += [[c['g0'] + a, c['g0'] + min(b, c['dur']), f, v] for a, b, f, v in json.loads(m.group(1))]
 if beds:
     SFXD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shared', 'sfx')
     ins = ['-i', joined, '-i', key] + sum([['-stream_loop', '-1', '-i', os.path.join(SFXD, f)] for _, _, f, _ in beds], [])

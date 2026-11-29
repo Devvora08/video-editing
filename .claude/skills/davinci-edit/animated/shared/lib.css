@@ -1,7 +1,6 @@
 /* My First Week on YouTube: shared look for every chapter page (1920x1080). */
-@font-face { font-family:"DM Sans"; src:url("fonts/DMSans-400.woff2") format("woff2"); font-weight:400; font-display:block; }
-@font-face { font-family:"DM Sans"; src:url("fonts/DMSans-500.woff2") format("woff2"); font-weight:500; font-display:block; }
-@font-face { font-family:"DM Sans"; src:url("fonts/DMSans-700.woff2") format("woff2"); font-weight:700; font-display:block; }
+/* "DM Sans" maps to Geist: the shipped DMSans-*.woff2 files are subsets with almost no glyphs (only "A"), so text set in DM Sans fell back to a serif (found 2026-11-29, Ep 4). */
+@font-face { font-family:"DM Sans"; src:url("fonts/Geist-wght.woff2") format("woff2"); font-weight:100 900; font-display:block; }
 @font-face { font-family:"Geist"; src:url("fonts/Geist-wght.woff2") format("woff2"); font-weight:100 900; font-display:block; }
 @font-face { font-family:"Geist Mono"; src:url("fonts/GeistMono-wght.woff2") format("woff2"); font-weight:100 900; font-display:block; }
 

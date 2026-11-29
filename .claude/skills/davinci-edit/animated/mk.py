@@ -36,7 +36,12 @@ sfx = json.load(open(os.path.join(d, 'sfx.json'))) if os.path.exists(os.path.joi
 msfx = re.search(r'const SFX = (\[[\s\S]*?\]);', script)
 if msfx:
     for b, off, f, v in json.loads(msfx.group(1)):   # off: seconds after the beat starts, or "w7" / "w7+0.2" = the beat's 8th word
-        if isinstance(off, str):
+        if isinstance(off, str) and off.startswith('w:'):   # "w:token", "w:token#2" (3rd match), "w:token+0.2": a word by its text (beats.json txt)
+            mw = re.fullmatch(r'w:([^#+]+?)(?:#(\d+))?([+-][\d.]+)?', off); norm = lambda x: re.sub(r'[^a-z0-9$]', '', x.lower())
+            hits = [i for i, x in enumerate(BEATS[b]['txt']) if norm(x).startswith(norm(mw.group(1)))]
+            if len(hits) <= int(mw.group(2) or 0): sys.exit(f'SFX: "{mw.group(1)}" not in beat {b}')
+            t = BEATS[b]['words'][hits[int(mw.group(2) or 0)]] + float(mw.group(3) or 0)
+        elif isinstance(off, str):
             mw = re.fullmatch(r'w(\d+)([+-][\d.]+)?', off); ws = BEATS[b]['words']
             t = ws[min(int(mw.group(1)), len(ws) - 1)] + float(mw.group(2) or 0)
         else: t = (BEATS[b]['s'] if b >= 0 else 0) + off
