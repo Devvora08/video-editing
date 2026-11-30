@@ -358,3 +358,16 @@ Effects; list + suggested volumes in `shared/sfx/LIBRARY.md`):
   unilab, gameshop, crashfloor, lonelyroad, toronto, sfloft, port, arena, castle, tattoo, lecture, stormcliff, hqdawn, kyspring.
 - **9:16 reel from a long-form chapter**: re-render the chapter with `#sub{display:none}`, then `compose_reel.py` (in the Ep 4 folder):
   blurred fill, full 16:9 frame at y 560, hook title, word-highlight captions, audio from the final mix.
+
+### Ep 5 additions (2026-11-30): built for the analytics
+- **Why**: Ep 1 lost over half its viewers by 0:08. Now: frame 0 = the thumbnail's object, 5 places in the first 10 s, no chapter title cards
+  (`title_lead: 0`), no lab / recap / early subscribe roast, subtitles 44 px bold with a dark halo, a visual change every 3-5 s, and a 7 s end-screen
+  tail (pad the last voice.wav, raise its `dur` in chapters.json; last shot `cam: 'still'` so YouTube's elements line up).
+- **One-call boot**: `EP5({id, n, DUR, G0, BEATS, SUBS, pal})` in `edited_videos/ep05_gta6/_work/build/ep5.js` returns everything, plus props
+  (`H.p_stick/phone/btn/x/walker/kid/laptop/tv/kbd/mouse/key/bar`). Keep the text `DOOM(` in the page (a comment is fine): mk.py looks for it.
+- **Alignment**: props that must sit on a set's back layer need `parallax: false` on the shot. `ww()` matches by prefix: 'no' also hits 'novel', 'a' hits 'and'.
+  `fromTo` with opacity 1 shows the object from frame 0: add `immediateRender: false`.
+- **Check claims on screen too**: no invented quotes, counts or room numbers in cards.
+- **Aired in Ep 5** (don't reuse): hotelpink, hotelblue, evidence, courtshop, spiretown, pirateharbour, jobcentre, sevendoors, motorwayhotel, blueprint,
+  datacity, bighouse, corpdoor, archive5, ridestreet, keymarket, kitchen5, kitchenAM, bath5, bedroom5, towercut, ceiling5, hearing, studio5, scaffold,
+  site5, costroom, hotelhall, jury12, ward5, neoncity, sidedoor, doorstreet, faxstudy, fortress5.
