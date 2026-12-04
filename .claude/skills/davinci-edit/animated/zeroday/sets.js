@@ -2247,6 +2247,217 @@ window.SETS = function (K, opt) {
     doorstreet: { from: [-0.6, -0.1], key: '#ffb74d', amb: '#1f2c6a', ambK: 0.36, rim: 1, shade: 0.6, cast: 0.6 }, faxstudy: { from: [-0.4, -0.5], key: '#ffe39a', amb: '#8a2a1a', ambK: 0.24, rim: 0.85, shade: 0.5, cast: 0.7 },
     fortress5: { from: [-0.4, -0.6], key: '#7dffe0', amb: '#1a4a5a', ambK: 0.3, rim: 1, shade: 0.55, cast: 0.5 }
   });
+  /* ---------- Ep 6 worlds ("Did AI Just Break Encryption?"): bank hall, trader den, attic, night bus, chalk hall, computer hall, ... ---------- */
+  const col6 = (x, y, w, h, c) => blk(x, y, w, h, c, 4, 0.1) + rc(x - 14, y - 30, w + 28, 34, lt(c, 0.12), 4) + rc(x - 14, y + h - 4, w + 28, 34, dk(c, 0.1), 4) + [0.2, 0.45, 0.7].map(k => rc(x + w * k, y + 10, 6, h - 20, dk(c, 0.12), 3)).join('');
+  const chand6 = (b, x, y, c, i) => glow(b, x, y + 40, 220, c, 0.5) + pend(x, 0, 2, i, `<line x1="${x}" y1="0" x2="${x}" y2="${y}" stroke="#3a2a1a" stroke-width="5"/>${[-70, -35, 0, 35, 70].map((d, k) => `<path d="M${x} ${y} Q${x + d} ${y + 20} ${x + d * 1.2} ${y + 50}" fill="none" stroke="#c99a3a" stroke-width="6"/><circle class="zglow" data-i="${(i + k) % 13}" cx="${x + d * 1.2}" cy="${y + 58}" r="13" fill="#fff2c0"/>`).join('')}<circle cx="${x}" cy="${y}" r="16" fill="#e0b050"/>`);
+  const chart6 = (x, y, w, h, c, seed) => { let p = `M${x} ${y + h * 0.7}`; for (let k = 1; k <= 12; k++) p += ` L${x + w * k / 12} ${(y + h * (0.15 + hash(seed + k) * 0.7)).toFixed(0)}`; return `<path d="${p}" fill="none" stroke="${c}" stroke-width="5" stroke-linejoin="round"/>` + Array.from({ length: 12 }, (_, k) => { const up = hash(seed + k * 3) > 0.45, hh = 10 + hash(seed + k * 5) * h * 0.3; return rc(x + w * k / 12 + 4, y + h * 0.5 - hh / 2, w / 24, hh, up ? '#3ccf7e' : '#ff4d6d', 2, 'opacity=".5"'); }).join(''); };
+  const can6 = (x, y, c) => `<g transform="translate(${x},${y})">${rc(-14, -52, 28, 52, c, 6)}${rc(-14, -52, 28, 8, '#d0d6e6', 3)}${hi(-9, -44, 5, 34, 0.4, 2)}</g>`;
+  const coins6 = (x, y, n, c) => Array.from({ length: n }, (_, k) => `<ellipse cx="${x}" cy="${y - k * 9}" rx="30" ry="9" fill="${k % 2 ? c : dk(c, 0.12)}"/>`).join('') + `<ellipse cx="${x}" cy="${y - n * 9}" rx="30" ry="9" fill="${lt(c, 0.25)}"/>`;
+  const paperStack6 = (x, y, n, seed) => Array.from({ length: n }, (_, k) => `<g transform="rotate(${((hash(seed + k) - 0.5) * 8).toFixed(1)} ${x + 60} ${y - k * 8})">${rc(x, y - k * 8 - 6, 120, 8, k % 3 ? '#fffaf0' : '#f0e8d4', 1)}</g>`).join('');
+  const seat6 = (x, y, c) => blk(x, y, 150, 120, c, 18) + blk(x - 6, y + 100, 162, 40, dk(c, 0.1), 12) + rc(x + 20, y + 14, 110, 8, lt(c, 0.25), 4);
+  const pole6 = (x, y1, y2) => rc(x - 6, y1, 12, y2 - y1, '#e8c23a', 6) + hi(x - 3, y1 + 10, 3, y2 - y1 - 20, 0.5, 2);
+  const eq6 = (x, y, s, seed) => Array.from({ length: 6 }, (_, k) => `<text x="${x + (hash(seed + k) * 40).toFixed(0)}" y="${y + k * 52 * s}" font-family="Geist Mono" font-size="${34 * s}" fill="#f4f4e8" opacity="${(0.55 + hash(seed + k * 3) * 0.4).toFixed(2)}">${['p × q = n', '61 × 53 = 3233', 'n = 3233 → ?', 'gcd(e, φ) = 1', 'm^e mod n', 'φ = (p−1)(q−1)', 'x ≡ y (mod n)', '2^1000'][(seed + k) % 8]}</text>`).join('');
+  const grid6 = (x, y, w, h, n, c, o) => Array.from({ length: n * n }, (_, k) => `<circle cx="${(x + (k % n) * w / (n - 1)).toFixed(0)}" cy="${(y + Math.floor(k / n) * h / (n - 1)).toFixed(0)}" r="5" fill="${c}" opacity="${o || 0.8}"/>`).join('');
+  const room6 = (b, w1, w2, fl, f1, f2) => `<rect width="1920" height="${fl}" fill="${b.lg([[0, w1], [1, w2]])}"/><rect y="${fl}" width="1920" height="${1080 - fl}" fill="${b.lg([[0, f1], [1, f2]])}"/>${rc(0, fl - 12, 1920, 14, dk(w2, 0.3))}`;
+  const fridge6 = (b, x, y, s, i) => `<g transform="translate(${x},${y}) scale(${s})">${[0, 1, 2, 3, 4].map(k => { const w = 300 - k * 46, yy = k * 120; return `${rc(-w / 2, yy, w, 18, '#f0c35a', 6)}${hi(-w / 2 + 10, yy + 3, w * 0.5, 5, 0.5)}${[-1, 1].map(sd => `<path d="M${sd * (w / 2 - 20)} ${yy + 18} V${yy + 120}" stroke="#d9a03a" stroke-width="10"/>`).join('')}${Array.from({ length: 5 }, (_, j) => `<path d="M${-w / 2 + 30 + j * (w - 60) / 4} ${yy + 18} Q${-w / 2 + 50 + j * (w - 60) / 4} ${yy + 70} ${-w / 2 + 30 + j * (w - 60) / 4} ${yy + 118}" fill="none" stroke="#c97a2a" stroke-width="4"/>`).join('')}`; }).join('')}${rc(-40, 600, 80, 70, '#e0b050', 10)}<circle class="zglow" data-i="${i}" cx="0" cy="690" r="26" fill="#bff6ff"/></g>`;
+  const pegKeys6 = (x, y, w, h, seed) => rc(x, y, w, h, '#c98a4a', 6) + Array.from({ length: Math.floor(w / 40) * Math.floor(h / 40) }, (_, k) => { const cx = x + 20 + (k % Math.floor(w / 40)) * 40, cy = y + 20 + Math.floor(k / Math.floor(w / 40)) * 40; return `<circle cx="${cx}" cy="${cy}" r="4" fill="#8a5a2a"/>` + (hash(seed + k) > 0.55 ? pend(cx, cy, 6, k % 17, `<circle cx="${cx}" cy="${cy + 14}" r="9" fill="none" stroke="${['#ffd84a', '#c9ccd6', '#ff9f43'][k % 3]}" stroke-width="5"/><rect x="${cx - 3}" y="${cy + 22}" width="6" height="26" fill="${['#ffd84a', '#c9ccd6', '#ff9f43'][k % 3]}"/>`) : ''); }).join('');
+  const headset6 = (x, y, c) => `<path d="M${x - 22} ${y} Q${x} ${y - 34} ${x + 22} ${y}" fill="none" stroke="#2b2b3a" stroke-width="6"/>${rc(x - 28, y - 6, 12, 20, c, 4)}${rc(x + 16, y - 6, 12, 20, c, 4)}`;
+  const doorway6 = (b, x, y, w, h, c, i) => rc(x - 22, y - 30, w + 44, h + 30, '#e8e2d0', 8) + door(x, y, w, h, c) + rc(x - 40, y + h, w + 80, 18, '#b8b2a0', 4) + lampTall(b, x + w + 70, y + h + 14, '#ffd84a', i) + plantV(x - 60, y + h + 14, 0.8, '#ff7a45');
+
+  Object.assign(SETSDEF, {
+    /* a grand bank hall at night: marble columns, chandeliers, the round vault door at the back */
+    bank6() {
+      const b = B(), f = B(), fl = 720;
+      const back = room6(b, '#16305a', '#0d1d3c', fl, '#2a3f6a', '#101a33') + tiles(fl, 6, 14, '#2f4a7a', '#24386a', 960) +
+        stripes5(0, fl, 24, '#ffffff', 0.03) + `<circle cx="960" cy="420" r="250" fill="#8a96a8"/><circle cx="960" cy="420" r="218" fill="${b.rg([[0, '#d9e0ea'], [1, '#7e8aa0']])}"/>` +
+        Array.from({ length: 16 }, (_, k) => `<circle cx="${(960 + Math.cos(k * Math.PI / 8) * 236).toFixed(0)}" cy="${(420 + Math.sin(k * Math.PI / 8) * 236).toFixed(0)}" r="10" fill="#5a6478"/>`).join('') +
+        valve(960, 420, 92, '#c9a15a', 0.6) + hi(800, 250, 160, 10, 0.3) + rc(1170, 380, 60, 80, '#5a6478', 8) +
+        [180, 470, 1370, 1660].map(x => col6(x, 140, 90, fl - 160, '#e8e2d0')).join('') +
+        [330, 960, 1590].map((x, i) => chand6(b, x, 90, '#ffe39a', i * 3 + 1)).join('') +
+        [70, 1760].map(x => monitorW(b, x, 380, 120, 150, '#2fb5ff')).join('') +
+        [600, 760, 1160, 1320].map(x => `${rc(x - 8, 780, 16, 130, '#c9a15a', 6)}<circle cx="${x}" cy="776" r="16" fill="#e0b050"/>`).join('') +
+        `<path d="M600 800 Q680 840 760 800 M1160 800 Q1240 840 1320 800" fill="none" stroke="#c21d4a" stroke-width="14"/>` + beam(b, '900,60 1020,60 1300,1000 620,1000', '#bfe0ff', 0.12) + crowd(80, 560, 900, 1, 131, 1.1, null, 0.25) + crowd(1360, 1840, 900, 1, 141, 1.1, null, 0.25) + [700, 1220].map((x, i) => plantV(x, 990, 1.3, '#c9a15a')).join('');
+      const front = motes(30, 200, 100, 1500, 800, 61, '#ffe39a') + rc(0, 1000, 1920, 80, '#0a1226') + vignette(f);
+      return { back: b.svg(back), front: f.svg(front), R: { vault: [710, 170, 500, 500] } };
+    },
+    /* a crypto trader's den at 3am: six monitors of charts, LED strip, cans and coin stacks, rain on the window */
+    trader6() {
+      const b = B(), f = B(), fl = 760;
+      const back = room6(b, '#1a1036', '#2a1650', fl, '#2a1a40', '#140a24') + `<rect y="${fl - 40}" width="1920" height="10" fill="#ff2fd0" opacity=".7"/>` + glow(b, 960, fl - 40, 900, '#ff2fd0', 0.18) +
+        win(b, 1480, 110, 340, 300, [[0, '#0b1030'], [1, '#26305e']], '#2a2040', skyline(410, 80, '#121a3a', '#ffd36b', 21, 0.6, 8) + rain(50, 9, 1480, 110, 340, 300, '#9fc8ff', 700)) +
+        [[140, 140], [520, 120], [900, 140], [140, 400], [520, 380], [900, 400]].map(([x, y], i) => `${rc(x - 12, y - 12, 344, 224, '#0c0a18', 10)}${rc(x, y, 320, 200, ['#0f1f3a', '#12142e', '#0f2a2a'][i % 3])}${chart6(x + 16, y + 20, 288, 160, ['#3ccf7e', '#ffd84a', '#2fb5ff'][i % 3], i * 7)}<rect class="zscan" data-i="${i}" data-h="190" x="${x}" y="${y}" width="320" height="10" fill="#fff" opacity=".08"/><rect class="zbl" x="${x + 270}" y="${y + 12}" width="34" height="12" rx="4" fill="#ff4d6d"/>`).join('') +
+        `${rc(60, 640, 1260, 30, '#3a2a5a', 6)}${rc(80, 670, 30, 300, '#2a1a40')}${rc(1270, 670, 30, 300, '#2a1a40')}` + [300, 340, 380, 1100].map((x, i) => can6(x, 640, ['#3ccf7e', '#ff4d6d', '#2fb5ff', '#ffd84a'][i])).join('') +
+        coins6(560, 636, 7, '#ffc23a') + coins6(640, 636, 4, '#ffc23a') + coins6(720, 636, 9, '#d0d6e6') + mug(1000, 640, '#ff7eb6', true) + plantV(1600, 760, 1.1, '#5a3aa0', 'snake') + lampDesk(b, 1180, 640, '#ff2fd0') + Array.from({ length: 12 }, (_, k) => sticky(1260 + (k % 4) * 50, 140 + Math.floor(k / 4) * 60, ['#ffd84a', '#ff9ad0', '#8fe0ff'][k % 3], (k % 5 - 2) * 5)).join('') + stringLights(60, 1440, 40, 20, 13);
+      const front = rc(0, 960, 1920, 120, '#0c0818') + motes(20, 100, 100, 1700, 800, 77, '#ff9af0') + vignette(f);
+      return { back: b.svg(back), front: f.svg(front), R: { screens: [140, 140, 1080, 460] } };
+    },
+    /* an attic study at night: sloped roof, round moon window, piles of books, a laptop glow, tea and a cat */
+    attic6() {
+      const b = B(), f = B(), fl = 780;
+      const back = room6(b, '#3a2a5a', '#5a3a6a', fl, '#7a4a3a', '#4a2a20') + planks(0, fl, 1920, 300, '#8a5a3c', 7) +
+        `<path d="M0 0 L700 0 L0 520 Z M1920 0 L1220 0 L1920 520 Z" fill="#2a1a3a"/>` + Array.from({ length: 8 }, (_, k) => `<path d="M${k * 90} 0 L0 ${k * 66}" stroke="#4a3060" stroke-width="10"/><path d="M${1920 - k * 90} 0 L1920 ${k * 66}" stroke="#4a3060" stroke-width="10"/>`).join('') +
+        `<circle cx="960" cy="250" r="170" fill="#e8e2d0"/><circle cx="960" cy="250" r="150" fill="${b.lg([[0, '#0b1240'], [1, '#2a2f7a']])}"/>` + starsV(30, 5, 300, 300, 810, 100) + `<circle cx="1010" cy="200" r="46" fill="#fff6c8"/><circle cx="992" cy="190" r="10" fill="#e8dcae"/>` + rc(806, 244, 308, 12, '#e8e2d0') + rc(954, 96, 12, 308, '#e8e2d0') +
+        [[120, 640], [1560, 640]].map(([x, y], i) => `${rc(x - 20, y, 280, 20, '#6a3a2a', 4)}${booksV(x, y, 240, 11 + i * 9)}${booksV(x, y - 140, 240, 31 + i * 9)}${rc(x - 20, y - 140, 280, 16, '#6a3a2a', 4)}`).join('') +
+        deskW(b, 620, 690, 680, '#a8683c', '') + glow(b, 1010, 600, 220, '#7fe8ff', 0.45) + rc(880, 520, 260, 160, '#2b2b3a', 12) + rc(894, 534, 232, 132, '#2fb5ff', 6) + [0, 1, 2].map(k => rc(910, 556 + k * 30, 180 - k * 40, 12, '#fff', 4, 'opacity=".6"')).join('') + rc(850, 676, 320, 18, '#c9ccd6', 6) + mug(1180, 690, '#3ccf7e', true) + paperStack6(680, 690, 6, 4) + lampDesk(b, 1240, 690, '#ffd84a') +
+        cat(1500, 900, 0.9, '#f2a93b', 3) + `<ellipse cx="960" cy="980" rx="520" ry="60" fill="#c2415a" opacity=".6"/>` + motes(24, 300, 80, 1300, 600, 13, '#ffe39a') + stringLights(200, 1720, 20, 40, 3) + Array.from({ length: 6 }, (_, k) => paperStack6(420 + k * 70, 1000, 3 + k % 3, k + 9)).join('') + globe(1360, 640, 1);
+      return { back: b.svg(back), front: f.svg(vignette(f)), R: { laptop: [860, 520, 300, 170] } };
+    },
+    /* the night bus: two rows of seats, yellow poles, windows full of passing city, every face lit by a phone */
+    bus6() {
+      const b = B(), f = B(), fl = 820;
+      const city = skyline(560, 110, '#1a2050', '#ffd36b', 41, 0.8, 12) + Array.from({ length: 6 }, (_, k) => `<g class="zcar" data-sp="${260 + k * 30}" data-w="2400" data-o="${k * 400}"><rect x="0" y="520" width="60" height="18" rx="8" fill="${['#ffd84a', '#ff4d6d', '#7fe8ff'][k % 3]}" opacity=".7"/></g>`).join('');
+      const back = room6(b, '#2b3f8a', '#1f2c66', fl, '#3a3a4a', '#22222e') + rc(0, 0, 1920, 120, '#e8ecf4') + Array.from({ length: 10 }, (_, k) => `${rc(40 + k * 190, 30, 150, 40, '#fff', 6)}<rect class="zglow" data-i="${k}" x="${40 + k * 190}" y="30" width="150" height="40" rx="6" fill="#fff6c8" opacity=".6"/>`).join('') +
+        [0, 1, 2, 3].map(k => win(b, 40 + k * 470, 190, 420, 300, [[0, '#0b1030'], [1, '#2a2f6a']], '#c9ccd6', city)).join('') +
+        [250, 720, 1190, 1660].map(x => pole6(x, 120, fl)).join('') + rc(0, 160, 1920, 10, '#e8c23a') +
+        [60, 260, 460, 1280, 1480, 1680].map((x, i) => seat6(x, 620, ['#3b5bdb', '#2f4ab0'][i % 2])).join('') + Array.from({ length: 12 }, (_, k) => `<rect x="${80 + k * 160}" y="210" width="40" height="70" rx="6" fill="#fff" opacity=".07"/>`).join('');
+      const front = rc(0, 980, 1920, 100, '#14141c') + vignette(f);
+      return { back: b.svg(back), front: f.svg(front), R: { aisle: [700, 500, 520, 400] } };
+    },
+    /* a steep lecture hall: a huge green chalkboard of number tricks, tiers of wooden desks, hanging lamps */
+    chalk6() {
+      const b = B(), f = B(), fl = 640;
+      const back = room6(b, '#c9783a', '#a85a2a', fl, '#7a4a2a', '#4a2a1a') + bricks(0, 0, 1920, 120, '#b8603a', 5) +
+        `${rc(260, 140, 1400, 440, '#7a4a2a', 14)}${rc(284, 164, 1352, 392, b.lg([[0, '#2f6a4a'], [1, '#1f4a34']]))}` + eq6(330, 230, 1, 1) + eq6(820, 230, 1, 4) + eq6(1290, 230, 0.9, 6) + rc(300, 560, 1320, 20, '#6a3a22', 4) + [500, 900, 1300].map((x, i) => rc(x, 548, 50, 12, ['#fff', '#ffd84a', '#ff9ad0'][i], 4)).join('') +
+        [380, 960, 1540].map((x, i) => cagedLamp(b, x, 0, 60, '#ffe39a', i + 2)).join('') + clockW(140, 260, 60, '#2f6a4a') +
+        [0, 1, 2].map(r => `${rc(0, 700 + r * 120, 1920, 40, ['#a8683c', '#96592f', '#844c26'][r], 6)}${hi(30, 704 + r * 120, 1800, 6, 0.2)}${rc(0, 740 + r * 120, 1920, 80, dk('#844c26', 0.2 + r * 0.1))}`).join('') + Array.from({ length: 9 }, (_, k) => paperStack6(100 + k * 210, 700, 2 + k % 3, k)).join('') + crowd(60, 1860, 662, 1, 101, 0.95) + crowd(30, 1890, 770, 1, 111, 1.05);
+      const front = motes(26, 200, 60, 1500, 600, 91, '#fff3c8') + vignette(f);
+      return { back: b.svg(back), front: f.svg(front), R: { board: [284, 164, 1352, 392] } };
+    },
+    /* an endless hall of computers in cold blue: racks to the horizon, cable trays, blinking lights */
+    hall6() {
+      const b = B(), f = B(), fl = 560;
+      const led = ['#3ccf7e', '#2fb5ff', '#ffd84a', '#ff4d6d'];
+      const back = room6(b, '#0a1a3a', '#12305a', fl, '#16305a', '#0a1830') + tiles(fl, 8, 18, '#1a3866', '#14305a', 960) +
+        Array.from({ length: 7 }, (_, r) => { const s = 1 - r * 0.13, w = 80 * s, h = 360 * s, y = fl - h; return [-1, 1].map(sd => Array.from({ length: 4 }, (_, k) => rack5(960 + sd * (160 + r * 30 + k * w * 1.1) * (1 + (6 - r) * 0.25) - (sd < 0 ? w : 0), y + r * 6, w, h, '#1e2a44', r + k, led)).join('')).join(''); }).reverse().join('') +
+        Array.from({ length: 5 }, (_, k) => `${rc(0, 60 + k * 26, 1920, 10, '#2a3a5a')}`).join('') + beam(b, '860,0 1060,0 1500,1080 420,1080', '#7fe8ff', 0.1) + glow(b, 960, 520, 300, '#7fe8ff', 0.25);
+      const front = motes(30, 0, 100, 1920, 800, 15, '#9fe8ff') + vignette(f);
+      return { back: b.svg(back), front: f.svg(front), R: { floor: [600, 560, 720, 400] } };
+    },
+    /* an apartment block at dusk, cut open: a dozen lit rooms, people talking in every one */
+    tower6() {
+      const b = B(), f = B();
+      const back = sky(b, 1080, [[0, '#ff7e6b'], [0.6, '#ffb36b'], [1, '#ffd98a']]) + cloud(200, 140, 1.4, '#ffd0b0', 5) + cloud(1600, 110, 1.2, '#ffd0b0', 7) + skyline(1080, 160, '#c2566a', '#ffe9a8', 33, 0.9, 16) +
+        rc(360, 80, 1200, 1000, '#5a3a6a', 10) + Array.from({ length: 12 }, (_, k) => { const x = 390 + (k % 4) * 290, y = 110 + Math.floor(k / 4) * 300, w = 260, h = 270, c = ['#ffe39a', '#ffd0e0', '#c8e8ff', '#d8ffd0'][k % 4];
+          return `${rc(x, y, w, h, c, 6)}${rc(x, y + h - 40, w, 40, dk(c, 0.2))}${frameArt(b, x + 30, y + 40, 70, 50, '#7a4f2a', k % 2 ? 'sunset' : '')}${plantV(x + w - 40, y + h - 40, 0.5, PAL[k % 10])}<circle class="zglow" data-i="${k}" cx="${x + w / 2}" cy="${y + 30}" r="40" fill="#fff6c8" opacity=".4"/>`; }).join('');
+      const front = vignette(f);
+      return { back: b.svg(back), front: f.svg(front), R: { rooms: [390, 110, 1130, 870] } };
+    },
+    /* a cold quantum lab: the gold chandelier of a quantum computer, frost, tanks, gauges and pipes */
+    quantum6() {
+      const b = B(), f = B(), fl = 820;
+      const back = room6(b, '#d8f4ff', '#a8d8f0', fl, '#e8f6ff', '#bcd8ea') + tiles(fl, 5, 12, '#d0e8f6', '#c0dcee', 960) + Array.from({ length: 8 }, (_, k) => rc(k * 260, 0, 240, fl, '#fff', 0, 'opacity=".12"')).join('') +
+        [200, 1720].map((x, i) => `${blk(x - 90, 380, 180, 440, '#c9d6e2', 24)}${gauge(x, 480, 46, '#2fb5ff', i + 1)}${gauge(x, 620, 36, '#3ccf7e', i + 4)}`).join('') +
+        pipe('M290 560 H520 V140 H1400 V560 H1630', '#9fb8c8', 26) + valve(520, 300, 34, '#ff4d6d', 1.2) + valve(1400, 300, 34, '#ff4d6d', -1) +
+        glow(b, 960, 520, 420, '#9ff0ff', 0.45) + fridge6(b, 960, 160, 0.9, 4) + rc(940, 0, 40, 160, '#c9a15a') + motes(40, 300, 100, 1300, 700, 3, '#ffffff') + Array.from({ length: 6 }, (_, k) => monitorW(b, 330 + k * 220 + (k > 2 ? 160 : 0), 620, 140, 100, ['#2fb5ff', '#3ccf7e', '#9b6bff'][k % 3])).join('') + Array.from({ length: 30 }, (_, k) => rc(20 + k * 64, 20, 50, 70, '#fff', 8, 'opacity=".25"')).join('') + [[420, 860], [1500, 860]].map(([x, y], i) => `${blk(x - 60, y - 160, 120, 160, '#9fb8c8', 14)}${gauge(x, y - 100, 30, '#ff4d6d', i + 7)}<circle class="zbl" cx="${x + 40}" cy="${y - 30}" r="8" fill="#3ccf7e"/>`).join('') + pipe('M0 900 H300 V780', '#9fb8c8', 18) + pipe('M1920 900 H1620 V780', '#9fb8c8', 18) + Array.from({ length: 22 }, (_, k) => `<path class="zsteam" data-i="${k % 9}" d="M${700 + (k % 11) * 50} ${880 + (k > 10 ? 20 : 0)} q-10 -20 0 -40" fill="none" stroke="#fff" stroke-width="5" opacity=".6"/>`).join('');
+      const front = `<rect y="1000" width="1920" height="80" fill="#a8c8dc"/>` + vignette(f);
+      return { back: b.svg(back), front: f.svg(front), R: { chandelier: [700, 160, 520, 700] } };
+    },
+    /* a locksmith's forge: pegboards of keys, lathes, a glowing furnace, new locks rolling down a belt */
+    forge6() {
+      const b = B(), f = B(), fl = 700;
+      const back = room6(b, '#3a2a4a', '#2a1a36', fl, '#4a3a3a', '#2a2020') + bricks(0, 0, 1920, fl, '#5a3a4a', 9) +
+        pegKeys6(100, 120, 520, 360, 3) + pegKeys6(1300, 120, 520, 360, 8) + `<path d="M760 ${fl} V300 Q960 160 1160 300 V${fl} Z" fill="#2a1a1a"/><path d="M800 ${fl} V320 Q960 200 1120 320 V${fl} Z" fill="${b.rg([[0, '#fff2a0'], [0.5, '#ff9f2a'], [1, '#c2410c']])}"/>` + glow(b, 960, 520, 400, '#ff9f2a', 0.5) +
+        Array.from({ length: 14 }, (_, k) => `<circle class="zmote" data-i="${k + 200}" cx="${880 + hash(k) * 160}" cy="${360 + hash(k * 3) * 300}" r="4" fill="#ffd84a"/>`).join('') +
+        `${rc(0, 760, 1920, 60, '#3a3a4a', 8)}${Array.from({ length: 24 }, (_, k) => `<g class="zspin" data-sp="2"><circle cx="${40 + k * 80}" cy="790" r="22" fill="#5a5a6a"/></g>`).join('')}` + Array.from({ length: 6 }, (_, k) => `<g transform="translate(${160 + k * 300},700)"><path d="M-30 0 V-50 Q0 -90 30 -50 V0" fill="none" stroke="#c9ccd6" stroke-width="14"/>${rc(-50, 0, 100, 60, ['#ffd84a', '#2fb5ff', '#3ccf7e'][k % 3], 12)}<circle cx="0" cy="26" r="9" fill="#2b2b3a"/></g>`).join('');
+      const front = rc(0, 980, 1920, 100, '#1a1416') + vignette(f);
+      return { back: b.svg(back), front: f.svg(front), R: { belt: [0, 640, 1920, 180] } };
+    },
+    /* a research office late at night: whiteboard of grids, paper towers, three monitors, the city outside */
+    papers6() {
+      const b = B(), f = B(), fl = 760;
+      const back = room6(b, '#eae2d0', '#d8ccb4', fl, '#9a7a5a', '#6a4a30') + win(b, 1380, 120, 440, 420, [[0, '#0b1240'], [1, '#2a2f7a']], '#f4f1ea', skyline(540, 100, '#151a3e', '#ffd36b', 17, 0.7, 9) + starsV(20, 3, 440, 200, 1380, 120)) +
+        `${rc(120, 120, 1100, 460, '#fff', 10)}${rc(120, 580, 1100, 20, '#c9ccd6', 4)}` + grid6(180, 180, 360, 340, 7, '#2f5bd0', 0.7) + grid6(640, 180, 300, 300, 6, '#ff4d6d', 0.6) + `<path d="M180 520 L540 180 M640 480 Q800 300 940 200" stroke="#3ccf7e" stroke-width="6" fill="none"/>` +
+        [1000, 1080].map((x, i) => `<text x="${x}" y="${260 + i * 90}" font-family="Geist Mono" font-size="40" fill="#2b2b3a">${['k = 4', 'n = 256'][i]}</text>`).join('') +
+        deskW(b, 160, 760, 1600, '#7a5a3a', '') + [400, 720, 1040].map((x, i) => monitorW(b, x, 600, 260, 150, ['#2fb5ff', '#9b6bff', '#3ccf7e'][i])).join('') + [240, 1400, 1520].map((x, i) => paperStack6(x, 760, 6 + i * 3, i)).join('') + mug(1340, 760, '#ffd84a', true) + plantV(1760, 760, 1, '#3b5bdb') + Array.from({ length: 8 }, (_, k) => sticky(130 + k * 130, 600 - (k % 2) * 20, ['#ffd84a', '#ff9ad0', '#8fe0ff'][k % 3], (k % 3 - 1) * 6)).join('') + clockW(1280, 70, 40, '#ff5d5d') + lampDesk(b, 280, 760, '#ffd84a');
+      const front = vignette(f);
+      return { back: b.svg(back), front: f.svg(front), R: { board: [120, 120, 1100, 460] } };
+    },
+    /* a bright seminar room: one long table, chairs, a projector screen, afternoon light through tall windows */
+    seminar6() {
+      const b = B(), f = B(), fl = 700;
+      const back = room6(b, '#f4e8d0', '#e8d8b8', fl, '#b8865a', '#8a5a3a') + [80, 1640].map(x => win(b, x, 120, 200, 420, [[0, '#7fd0ff'], [1, '#d8f4ff']], '#fff')).join('') + beam(b, '280,120 480,120 980,1000 520,1000', '#fff6c8', 0.2) +
+        `${rc(560, 90, 800, 470, '#fff', 6)}${rc(560, 90, 800, 24, '#c9ccd6')}` + grid6(640, 180, 320, 300, 6, '#2f5bd0', 0.5) + `<rect x="1020" y="200" width="280" height="40" rx="8" fill="#ffd84a"/><rect x="1020" y="270" width="220" height="20" rx="6" fill="#c9ccd6"/><rect x="1020" y="310" width="250" height="20" rx="6" fill="#c9ccd6"/>` +
+        shadow(b, 960, 900, 760, 40, 0.3) + `${rc(240, 780, 1440, 50, '#7a4a2a', 14)}${hi(260, 784, 900, 8, 0.25)}${rc(300, 830, 30, 160, '#5a3a22')}${rc(1590, 830, 30, 160, '#5a3a22')}` + [400, 640, 880, 1120, 1360].map(x => paperStack6(x, 780, 3, x)).join('') + plantV(1830, 990, 1.2, '#ff7a45') + clockW(1480, 60, 40, '#3b5bdb') + [[1500, 560], [120, 600]].map(([x, y], i) => `${rc(x, y - 140, 300, 16, '#7a4a2a', 4)}${booksV(x + 10, y - 140, 280, 23 + i * 9)}${rc(x, y, 300, 16, '#7a4a2a', 4)}${booksV(x + 10, y, 280, 33 + i * 9)}`).join('') + corkBoard(1440, 120, 180, 140, 5) + [420, 700, 980, 1260, 1520].map((x, i) => `${rc(x - 50, 740, 100, 40, '#2b2b3a', 6)}${rc(x - 44, 744, 88, 30, ['#2fb5ff', '#9b6bff', '#3ccf7e'][i % 3], 4)}${mug(x + 80, 780, PAL[i], i % 2 === 0)}`).join('') + [320, 640, 960, 1280, 1600].map((x, i) => chairBack(x, 840, ['#ff7e6b', '#3b5bdb', '#3ccf7e', '#ffb020', '#9b6bff'][i])).join('') + plantV(60, 760, 1, '#3b5bdb', 'snake');
+      const front = motes(24, 300, 120, 700, 800, 5, '#fff6c8') + vignette(f);
+      return { back: b.svg(back), front: f.svg(front), R: { screen: [560, 90, 800, 470] } };
+    },
+    /* an observatory dome: the slit open to a galaxy, a giant brass telescope, star charts */
+    observ6() {
+      const b = B(), f = B();
+      const back = `<rect width="1920" height="1080" fill="${b.rg([[0, '#3a2a7a'], [1, '#0a0828']])}"/>` + `<path d="M0 1080 V420 Q960 -120 1920 420 V1080 Z" fill="#1a1440"/>` + Array.from({ length: 14 }, (_, k) => `<path d="M${k * 140} 1080 Q960 ${-80 + Math.abs(k - 7) * 30} ${1920 - k * 140} 1080" fill="none" stroke="#2a2260" stroke-width="6"/>`).join('') +
+        `<path d="M760 0 H1160 L1120 640 H800 Z" fill="#05041a"/>` + starsV(80, 9, 400, 640, 760, 0) + galaxy(960, 260, 1.1, '#ff9af0', '#7fe8ff', 6) +
+        `<g transform="translate(960,980) rotate(-38)">${rc(-50, -620, 100, 620, '#c99a3a', 40)}${rc(-70, -660, 140, 80, '#e0b050', 20)}${hi(-40, -600, 12, 560, 0.3, 6)}</g>${rc(860, 940, 200, 140, '#5a3a22', 10)}` + glow(b, 960, 260, 360, '#ff9af0', 0.25) + [[80, 700], [1520, 700]].map(([x, y], i) => `${rc(x, y - 260, 320, 20, '#5a3a22', 4)}${booksV(x + 10, y - 260, 300, 51 + i * 7)}${rc(x, y - 120, 320, 20, '#5a3a22', 4)}${booksV(x + 10, y - 120, 300, 61 + i * 7)}${monitorW(b, x + 40, y + 20, 240, 140, '#9b6bff')}`).join('') + orrery(420, 380, 1.3) + globe(1500, 360, 1.4) + mapPoster(240, 120, 240, 160) + mapPoster(1440, 120, 240, 160) + starsV(140, 17, 1920, 400, 0, 0) + motes(30, 200, 200, 1500, 700, 19, '#ffb3f0');
+      const front = vignette(f);
+      return { back: b.svg(back), front: f.svg(front), R: { sky: [760, 0, 400, 640] } };
+    },
+    /* a museum hall: spotlights on one empty plinth, velvet ropes, other exhibits in the dark */
+    plinth6() {
+      const b = B(), f = B(), fl = 760;
+      const back = room6(b, '#5a1c3a', '#3a0e28', fl, '#2a1420', '#14080e') + tiles(fl, 6, 12, '#3a1a28', '#2e1420', 960) + [200, 560, 1360, 1720].map((x, i) => `${blk(x - 70, 540, 140, 220, '#e8e2d0', 6)}${[globe(x, 470, 1.2), orrery(x, 460, 0.9), trophy(x, 480, 1.6), jar(x, 530, '#3ccf7e', 1.6)][i]}`).join('') +
+        beam(b, '900,0 1020,0 1180,860 740,860', '#fff6c8', 0.3) + `${blk(840, 560, 240, 300, '#f4f1ea', 8)}${rc(820, 540, 280, 30, '#fff', 6)}` + glow(b, 960, 560, 260, '#fff6c8', 0.35) +
+        [700, 1220].map(x => `${rc(x - 8, 760, 16, 140, '#c9a15a', 6)}<circle cx="${x}" cy="756" r="16" fill="#e0b050"/>`).join('') + `<path d="M700 780 Q960 840 1220 780" fill="none" stroke="#c21d4a" stroke-width="14"/>` + [[150, 180], [520, 160], [1280, 160], [1640, 180]].map(([x, y], i) => frameArt(b, x, y, 200, 150, '#c99a3a', i % 2 ? 'sunset' : '')).join('') + crowd(80, 700, 860, 2, 83, 0.9, null, 0.55) + crowd(1220, 1840, 860, 2, 91, 0.9, null, 0.55) + [300, 960, 1620].map((x, i) => cagedLamp(b, x, 0, 40, '#fff6c8', i + 5)).join('') + Array.from({ length: 24 }, (_, k) => rc(k * 80, 0, 6, 760, '#4a1430', 0, 'opacity=".5"')).join('');
+      const front = motes(30, 800, 0, 320, 860, 7, '#fff6c8') + vignette(f);
+      return { back: b.svg(back), front: f.svg(front), R: { plinth: [840, 300, 240, 260] } };
+    },
+    /* a friendly bank branch on a sunny morning: counters, a queue rope, plants, a big window on the street */
+    branch6() {
+      const b = B(), f = B(), fl = 720;
+      const back = room6(b, '#bfe8d8', '#9fd8c4', fl, '#f4efe4', '#d8d0bc') + tiles(fl, 6, 14, '#efe8d8', '#e2d8c4', 960) + win(b, 120, 120, 620, 420, [[0, '#7fd0ff'], [1, '#d8f4ff']], '#fff', tree(200, 420, 1, '#3fbf6a', 2) + tree(560, 420, 1.2, '#2f9e57', 5) + cloud(400, 160, 1, '#fff', 5)) +
+        `${rc(860, 360, 1000, 360, '#e8e2d0', 10)}${rc(860, 360, 1000, 40, '#3ccf7e', 10)}` + [960, 1240, 1520].map((x, i) => `${rc(x - 90, 160, 180, 190, '#cfeef0', 6, 'opacity=".7"')}${monitorW(b, x - 60, 230, 120, 80, '#3ccf7e')}<text x="${x}" y="150" text-anchor="middle" font-family="DM Sans" font-weight="800" font-size="30" fill="#1f6a4a">${i + 1}</text>`).join('') +
+        [300, 520].map(x => `${rc(x - 8, 760, 16, 130, '#c9a15a', 6)}<circle cx="${x}" cy="756" r="16" fill="#e0b050"/>`).join('') + `<path d="M300 780 Q410 820 520 780" fill="none" stroke="#2f5bd0" stroke-width="12"/>` + plantV(80, 1000, 1.4, '#ff7a45') + plantV(1820, 1000, 1.4, '#3b5bdb', 'snake') + clockW(1760, 120, 50, '#3ccf7e') + motes(20, 120, 120, 620, 420, 19, '#fff') + crowd(160, 720, 880, 1, 161, 1.1) + Array.from({ length: 6 }, (_, k) => `${rc(900 + k * 150, 600, 120, 70, '#fff', 6, 'opacity=".5"')}`).join('');
+      const front = vignette(f);
+      return { back: b.svg(back), front: f.svg(front), R: { counter: [860, 160, 1000, 560] } };
+    },
+    /* a dim scam call centre: rows of desks, headsets, red warning lamps, scripts taped to the walls */
+    scam6() {
+      const b = B(), f = B(), fl = 640;
+      const back = room6(b, '#2a1018', '#1a0810', fl, '#2a1a1a', '#120a0a') + Array.from({ length: 10 }, (_, k) => `<g transform="rotate(${((hash(k) - 0.5) * 10).toFixed(1)} ${120 + k * 180} 200)">${rc(70 + k * 180, 140, 110, 140, '#f4f1ea', 2)}${[0, 1, 2, 3].map(r => rc(82 + k * 180, 160 + r * 26, 80 - r * 12, 8, '#c21d4a', 3, 'opacity=".6"')).join('')}</g>`).join('') +
+        [300, 960, 1620].map((x, i) => `${glow(b, x, 60, 200, '#ff2a3a', 0.4)}<circle class="zbl" cx="${x}" cy="60" r="20" fill="#ff2a3a"/>`).join('') +
+        [0, 1].map(r => Array.from({ length: 5 }, (_, k) => { const x = 120 + k * 360 + r * 60, y = 600 + r * 200, s = 1 + r * 0.2; return `${rc(x, y, 300 * s, 24, '#4a2a2a', 6)}${monitorW(b, x + 60, y - 150 * s, 160 * s, 110 * s, '#ff4d6d')}${headset6(x + 240 * s, y - 10, '#2b2b3a')}${can6(x + 30, y, '#ff4d6d')}`; }).join('')).join('') + crowd(100, 1800, 560, 1, 151, 1.0, ['#5a2a3a', '#3a1a2a', '#6a3a4a'], 0.2);
+      const front = motes(20, 100, 100, 1700, 800, 33, '#ff9aa0') + vignette(f);
+      return { back: b.svg(back), front: f.svg(front), R: { desks: [120, 400, 1680, 600] } };
+    },
+    /* a street of front doors at golden hour: workers changing every lock while people walk in and out */
+    doors6() {
+      const b = B(), f = B(), fl = 840;
+      const back = sky(b, fl, [[0, '#ffb36b'], [1, '#ffe0a0']]) + cloud(300, 120, 1.2, '#fff0d8', 4) + cloud(1500, 90, 1, '#fff0d8', 6) +
+        Array.from({ length: 5 }, (_, k) => { const x = k * 384, c = ['#ff7e6b', '#3ccf7e', '#2fb5ff', '#ffd84a', '#9b6bff'][k]; return `${bricks(x, 160, 384, fl - 160, ['#d97a5a', '#c96a4a'][k % 2], k * 5)}${win(b, x + 60, 220, 110, 130, [[0, '#fff6c8'], [1, '#ffd98a']], '#fff')}${win(b, x + 214, 220, 110, 130, [[0, '#fff6c8'], [1, '#ffd98a']], '#fff')}${doorway6(b, x + 132, fl - 300, 120, 300, c, k)}`; }).join('') +
+        `<rect y="${fl}" width="1920" height="${1080 - fl}" fill="${b.lg([[0, '#b8b2a0'], [1, '#8a8474']])}"/>` + Array.from({ length: 20 }, (_, k) => rc(k * 100, fl + 60, 60, 6, '#fff', 3, 'opacity=".3"')).join('');
+      const front = motes(20, 0, 100, 1920, 700, 41, '#fff6c8') + vignette(f);
+      return { back: b.svg(back), front: f.svg(front), R: { doors: [0, 500, 1920, 340] } };
+    },
+    /* the creator's desk at night: two monitors, a ring light, a mic arm, posters and a phone face down */
+    devdesk6() {
+      const b = B(), f = B(), fl = 760;
+      const back = room6(b, '#1f2a5a', '#2a2050', fl, '#2a2030', '#140e1c') + stringLights(80, 1840, 60, 30, 9) +
+        [[160, 160, '#ff7eb6'], [420, 200, '#7fe8ff'], [1500, 170, '#ffd84a']].map(([x, y, c], i) => poster(x, y, 200, 260, c, (i - 1) * 4, `<circle cx="${x + 100}" cy="${y + 110}" r="60" fill="#fff" opacity=".4"/>`)).join('') +
+        `<circle cx="1640" cy="480" r="130" fill="none" stroke="#fff6e0" stroke-width="26"/>` + glow(b, 1640, 480, 260, '#fff6e0', 0.35) + rc(1634, 610, 12, 160, '#2b2b3a') +
+        deskW(b, 300, 760, 1320, '#3a3a5a', '') + monitorW(b, 560, 500, 380, 230, '#2fb5ff') + monitorW(b, 980, 500, 380, 230, '#9b6bff') +
+        `<path d="M400 760 L460 600 L560 560" fill="none" stroke="#2b2b3a" stroke-width="12"/>${rc(540, 530, 50, 90, '#4a4a5a', 24)}` + mug(1440, 760, '#ffd84a', true) + plantV(1540, 760, 0.9, '#ff7eb6') + `${rc(760, 744, 120, 16, '#1d1b2b', 6)}` + win(b, 820, 110, 360, 280, [[0, '#0b1240'], [1, '#2a2f7a']], '#3a3a5a', skyline(390, 90, '#151a3e', '#ffd36b', 29, 0.6, 8) + rain(40, 5, 820, 110, 360, 280, '#9fc8ff', 700)) + `${rc(1180, 380, 300, 16, '#5a3a5a', 4)}${booksV(1190, 380, 280, 77)}` + Array.from({ length: 40 }, (_, k) => rc(700 + (k % 20) * 26, 724 + Math.floor(k / 20) * 18, 22, 14, k % 9 ? '#d0d6e6' : '#ff7eb6', 3)).join('') + [0, 1, 2, 3, 4, 5].map(k => sticky(560 + k * 70, 470 - (k % 2) * 40, ['#ffd84a', '#ff9ad0', '#8fe0ff'][k % 3], (k - 2) * 6)).join('') + `<path d="M300 900 Q600 960 900 880 T1500 920" fill="none" stroke="#1a1a2a" stroke-width="10"/>` + [380, 1300].map((x, i) => `<g class="zbob" data-i="${i + 4}">${blk(x - 26, 700, 52, 60, ['#ff5d5d', '#3ccf7e'][i], 12)}<circle cx="${x}" cy="690" r="26" fill="#F2C9A5"/></g>`).join('');
+      const front = motes(18, 100, 100, 1700, 700, 7, '#bfe8ff') + vignette(f);
+      return { back: b.svg(back), front: f.svg(front), R: { screens: [560, 500, 800, 230] } };
+    },
+    /* a sunny park under a huge clear sky: kites, clouds, people on the grass, nothing falling */
+    park6() {
+      const b = B(), f = B(), fl = 760;
+      const back = sky(b, fl, [[0, '#4fb0ff'], [1, '#bfe8ff']]) + `<circle cx="1620" cy="180" r="90" fill="#fff6c8"/>` + glow(b, 1620, 180, 260, '#fff6c8', 0.5) + [[200, 160], [700, 110], [1200, 200], [1500, 360]].map(([x, y], i) => cloud(x, y, 1.1 + i * 0.1, '#fff', 4 + i)).join('') +
+        [[420, 300, '#ff4d6d'], [1080, 260, '#ffd84a']].map(([x, y, c], i) => pend(x, y, 6, i + 3, `<path d="M${x} ${y} l40 50 l-40 50 l-40 -50 Z" fill="${c}"/><path d="M${x} ${y + 100} Q${x + 30} ${y + 300} ${x - 40} ${y + 500}" fill="none" stroke="#fff" stroke-width="3"/>`)).join('') +
+        `<path d="M0 ${fl} Q480 ${fl - 90} 960 ${fl - 20} T1920 ${fl - 60} V1080 H0 Z" fill="#3fbf6a"/><path d="M0 ${fl + 80} Q600 ${fl} 1300 ${fl + 60} T1920 ${fl + 40} V1080 H0 Z" fill="#2f9e57"/>` + [180, 560, 1380, 1760].map((x, i) => tree(x, fl + 30, 1.1, ['#3fbf6a', '#2f9e57'][i % 2], i + 1)).join('') + crowd(120, 1800, 800, 1, 71, 0.8) + Array.from({ length: 90 }, (_, k) => `<circle cx="${(hash(k + 3) * 1920).toFixed(0)}" cy="${(800 + hash(k * 5) * 260).toFixed(0)}" r="${(5 + hash(k) * 6).toFixed(0)}" fill="${['#ff7eb6', '#ffd84a', '#fff', '#ff5d5d', '#9b6bff'][k % 5]}"/>`).join('') + [[420, 980, '#ff5d5d'], [1300, 1000, '#2fb5ff']].map(([x, y, c]) => `<path d="M${x - 160} ${y} L${x + 160} ${y} L${x + 200} ${y + 60} L${x - 200} ${y + 60} Z" fill="${c}"/>` + Array.from({ length: 6 }, (_, k) => rc(x - 160 + k * 56, y, 26, 60, '#fff', 0, 'opacity=".35"')).join('')).join('') + bunting(200, 1720, 520, 40, PAL) + Array.from({ length: 8 }, (_, k) => `<path class="zbob" data-i="${k}" d="M${300 + k * 170} ${200 + (k % 3) * 40} q12 -12 24 0 q12 -12 24 0" fill="none" stroke="#2b2b3a" stroke-width="4"/>`).join('');
+      const front = vignette(f);
+      return { back: b.svg(back), front: f.svg(front), R: { sky: [0, 0, 1920, 600] } };
+    }
+  });
+  Object.assign(LIGHTS, {   // Ep 6 worlds
+    bank6: { from: [0, -1], key: '#ffe39a', amb: '#0d1d3c', ambK: 0.34, rim: 0.9, shade: 0.55, cast: 0.6 }, trader6: { from: [0.3, 0.2], key: '#ff9af0', amb: '#1a1036', ambK: 0.36, rim: 1, shade: 0.55, cast: 0.5 },
+    attic6: { from: [0.4, -0.2], key: '#ffe39a', amb: '#3a2a5a', ambK: 0.3, rim: 0.9, shade: 0.5, cast: 0.6 }, bus6: { from: [0, -1], key: '#fff6c8', amb: '#1f2c66', ambK: 0.3, rim: 0.8, shade: 0.5, cast: 0.6 },
+    chalk6: { from: [0, -1], key: '#ffe39a', amb: '#7a4a2a', ambK: 0.24, rim: 0.8, shade: 0.45, cast: 0.7 }, hall6: { from: [0, -0.4], key: '#7fe8ff', amb: '#0a1a3a', ambK: 0.36, rim: 1, shade: 0.55, cast: 0.5 },
+    tower6: { from: [-0.6, -0.4], key: '#ffd0a0', amb: '#c2566a', ambK: 0.2, rim: 0.9, shade: 0.45, cast: 0.6 }, quantum6: { from: [0, -0.6], key: '#bff6ff', amb: '#a8d8f0', ambK: 0.16, rim: 0.8, shade: 0.35, cast: 0.7 },
+    forge6: { from: [0, -0.3], key: '#ffb04a', amb: '#2a1a36', ambK: 0.32, rim: 1, shade: 0.55, cast: 0.6 }, papers6: { from: [0.6, -0.5], key: '#fff6d8', amb: '#d8ccb4', ambK: 0.14, rim: 0.7, shade: 0.4, cast: 0.8 },
+    seminar6: { from: [-0.7, -0.5], key: '#fff6c8', amb: '#e8d8b8', ambK: 0.12, rim: 0.7, shade: 0.35, cast: 0.9 }, observ6: { from: [0, -1], key: '#ff9af0', amb: '#1a1440', ambK: 0.4, rim: 1, shade: 0.6, cast: 0.4 },
+    plinth6: { from: [0, -1], key: '#fff6c8', amb: '#3a0e28', ambK: 0.38, rim: 0.9, shade: 0.6, cast: 0.7 }, branch6: { from: [-0.7, -0.5], key: '#fffbe8', amb: '#9fd8c4', ambK: 0.12, rim: 0.6, shade: 0.3, cast: 0.9 },
+    scam6: { from: [0, -1], key: '#ff6a7a', amb: '#1a0810', ambK: 0.4, rim: 1, shade: 0.6, cast: 0.5 }, doors6: { from: [-0.6, -0.5], key: '#ffe0a0', amb: '#ffb36b', ambK: 0.14, rim: 0.8, shade: 0.4, cast: 0.8 },
+    devdesk6: { from: [0.6, -0.2], key: '#bfe8ff', amb: '#1f2a5a', ambK: 0.34, rim: 1, shade: 0.55, cast: 0.5 }, park6: { from: [0.6, -0.9], key: '#fffbe8', amb: '#bfe8ff', ambK: 0.1, rim: 0.6, shade: 0.3, cast: 1 }
+  });
   /** A flat diagram stage: soft light from above, tinted toward the stage colour. */
   const stageLight = c => ({ from: [-0.3, -1], key: '#ffffff', amb: c, ambK: 0.16, rim: 0.55, shade: 0.3, cast: 0.6 });
   tl.to({ p: 0 }, { p: 1, duration: DUR, ease: 'none', onUpdate() { update(this.time()); } }, 0);

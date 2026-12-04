@@ -1,4 +1,4 @@
-"""Script -> Dr. Zeroday's full voiceover (ElevenLabs v3 + the "transmission" treatment), at natural speed.
+"""Script -> Dr. Zeroday's full voiceover (ElevenLabs v3, clean: rumble filter + loudness only), at natural speed.
 
   python zeroday_voice.py edited_videos/<video>            (reads <video>/_work/build/script_final.json)
   python zeroday_voice.py edited_videos/<video> --dry-run  (prints characters / credits, generates nothing)
@@ -7,7 +7,7 @@ script_final.json = {"chapters": [{"title", "beats": [{"stage", "line", "visual"
 Writes:
   _work/media/audio/tts/<hash>.mp3      one per chunk, cached: re-runs only pay for changed text
   _work/media/audio/voice-raw.wav       all chapters, 1.2 s apart, no effect
-  _work/media/audio/voice-clean.wav     the same with the transmission treatment (what plan.py cuts)
+  _work/media/audio/voice-clean.wav     the same, cleaned and levelled (what plan.py cuts)
   _work/build/voice_segs.json           [[start, end], ...] per chapter, in voice-clean.wav seconds
   _work/transcripts/script_words.json   display words per chapter, for align_script.py
 
@@ -92,12 +92,9 @@ raw = os.path.join(A, 'voice-raw.wav')
 fc = ''.join(f'{l}aresample=44100,aformat=channel_layouts=mono[x{i}];' for i, l in enumerate(labels)) + ''.join(f'[x{i}]' for i in range(len(labels))) + f'concat=n={len(labels)}:v=0:a=1[o]'
 subprocess.run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', fc, '-map', '[o]', '-ar', '44100', raw], check=True)
 
-# the transmission treatment (approved on the cold-open test): thin radio layer, light static, short echo
+# clean voice (from Dec 2026; the old "transmission" radio/crush/static/echo layer was called grating; user picked clean in an A/B)
 clean = os.path.join(A, 'voice-clean.wav')
-fx = ('[0:a]asplit=2[d][w];[w]highpass=f=350,lowpass=f=3400,acrusher=bits=10:mix=0.25,volume=0.55[r];'
-      'anoisesrc=color=pink:amplitude=0.004:sample_rate=44100,highpass=f=1500[n];'
-      '[d][r]amix=inputs=2:weights=1 0.7:normalize=0[v];[v][n]amix=inputs=2:duration=first:normalize=0,'
-      'aecho=0.8:0.6:28:0.12,loudnorm=I=-16:TP=-1.5[o]')
+fx = '[0:a]highpass=f=70,loudnorm=I=-16:TP=-1.5[o]'
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', raw, '-filter_complex', fx, '-map', '[o]', '-ar', '48000', '-ac', '1', clean], check=True)
 json.dump(segs, open(os.path.join(W, 'build', 'voice_segs.json'), 'w'))
 TAGRX = re.compile(r'\[[^\]]*\]')   # v3 emotion tags are performed, not spoken: keep them out of subtitles and alignment

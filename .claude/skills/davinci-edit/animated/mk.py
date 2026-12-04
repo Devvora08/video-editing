@@ -46,7 +46,20 @@ if msfx:
             t = ws[min(int(mw.group(1)), len(ws) - 1)] + float(mw.group(2) or 0)
         else: t = (BEATS[b]['s'] if b >= 0 else 0) + off
         sfx.append([round(max(0, t), 3), f, v])
-nav = [c['nav'] for c in sorted(chs, key=lambda c: c['n']) if c['n'] >= 1]
+# Sound budget (creator, 2026-12-04: "subtle, only at the right time, sprinkled"): no glitch sounds at all; one sound at most
+# every SFX_GAP s; crowd reactions / stings at least SFX_BIG_GAP s apart; quiet volumes. Earliest sound in a window wins,
+# so put the sound that matters first. Dropped sounds are printed: move them, don't raise the limits.
+BIG = ('crowd-', 'sting-', 'bass-drop', 'drumroll', 'heartbeat', 'tension-', 'record-scratch', 'impact-bass')
+GAP, BIG_GAP = float(os.environ.get('SFX_GAP', 4)), float(os.environ.get('SFX_BIG_GAP', 20))
+kept, last, last_big, dropped = [], -99.0, -99.0, []
+for t, f, v in sorted(sfx):
+    big = f.startswith(BIG)
+    if f.startswith('glitch') or t - last < GAP or (big and t - last_big < BIG_GAP): dropped.append(f'{t:.1f}s {f}'); continue
+    kept.append([t, f, min(v, 0.45 if big else 0.35)]); last = t
+    if big: last_big = t
+if dropped: print(f'ch{n}: sound budget dropped {len(dropped)}: ' + ', '.join(dropped))
+sfx = kept
+nav =[c['nav'] for c in sorted(chs, key=lambda c: c['n']) if c['n'] >= 1]
 dur = ch['dur']; cache = {}
 DOOM = 'DOOM(' in script   # Dr. Doom rig: art, doom.js and a mouth envelope from this chapter's voice
 doom_tags = ''

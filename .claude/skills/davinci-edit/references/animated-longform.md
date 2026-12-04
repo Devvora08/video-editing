@@ -122,7 +122,7 @@ spoken chapter headings no, chapter navbar no; seamless joins between chapters; 
 1. Pull the episode from the tracker db into `$V/_work/build/script_final.json` ({chapters:[{title, beats:[{stage,line,visual}]}]}).
    Resolve every `[CHECK]` with a sourced fact or cut it; drop any spoken "Chapter N:" beats.
 2. `python $A/zeroday_voice.py $V --dry-run` (credits), then without it: ElevenLabs v3, voice `fCmqN9EEOTqbAwGQjcWH`, chunks
-   cached by text hash, chapters 1.2 s apart, transmission treatment -> `media/audio/voice-clean.wav` + `build/voice_segs.json`.
+   cached by text hash, chapters 1.2 s apart, clean voice (70 Hz high-pass + loudnorm; the old radio "transmission" effect was dropped in Dec 2026 as grating) -> `media/audio/voice-clean.wav` + `build/voice_segs.json`.
    Pronunciations (Zero-day, G P T four, M M L U, S W E bench, L M Arena) and a few v3 tags live in the script's SAY/TAGS.
 3. 16 kHz copy, `transcribe.py` -> `transcripts/raw.json`; `python $A/align_script.py $V` (script spelling, Parakeet timing).
 4. `build/plan.json` (voice-clean, aligned.json transcript, one seg per chapter from voice_segs, title_lead 2.8), then
@@ -333,6 +333,10 @@ Demo and stills: `edited_videos/_style_upgrade_test` (ch1 after, ch2 before, ch3
 Viewer feedback: "it's always just Dr. Zeroday's voice". With no music, the old 19 UI sounds (whoosh/pop/chime at 0.3)
 vanish after loudnorm. From Ep 4 every episode uses the generated library (`animated/sfx_gen.py`, ElevenLabs Sound
 Effects; list + suggested volumes in `shared/sfx/LIBRARY.md`):
+- **Sparse, from Ep 7 (creator, 2026-12-04, overrides the counts below):** never any glitch sound (glitch-1/2/3 are banned; Ep 6's
+  were "way way too irritating"), and never a stretch with an effect every second (Ep 6 ch0 stacked 4-5 per beat). About 3-4 accents
+  a minute, reactions/stings 20 s+ apart, the ambience bed carries the rest. mk.py enforces it (`SFX_GAP` 4 s, `SFX_BIG_GAP` 20 s,
+  volume caps 0.35 / 0.45) and prints what it drops: move those, don't raise the limits.
 - **Reactions** (`crowd-gasp`, `-ooh`, `-aww`, `-laugh`, `-applause`, `-cheer`, `-boo`, `-groan`, `-wince`, `-whoa`, `-murmur`)
   on reveals, punchlines and shocks: 1-3 per minute, never under his words' key syllable; put them in the gap after a line.
 - **Stings** (`sting-dun/boom/triumph/sly/wonder/sad-piano`, `bass-drop`, `tension-drone`, `drumroll`, `heartbeat`,
@@ -371,3 +375,28 @@ Effects; list + suggested volumes in `shared/sfx/LIBRARY.md`):
 - **Aired in Ep 5** (don't reuse): hotelpink, hotelblue, evidence, courtshop, spiretown, pirateharbour, jobcentre, sevendoors, motorwayhotel, blueprint,
   datacity, bighouse, corpdoor, archive5, ridestreet, keymarket, kitchen5, kitchenAM, bath5, bedroom5, towercut, ceiling5, hearing, studio5, scaffold,
   site5, costroom, hotelhall, jury12, ward5, neoncity, sidedoor, doorstreet, faxstudy, fortress5.
+
+### Ep 6 additions (2026-12-03): "Did AI Just Break Encryption?"
+- **Creator rules from Ep 6**: clean voice (no radio effect); Dr. Zeroday narrates only, no personal asides or "I'm from the future"; no personal lines at all, not even a creator line (from Ep 7); two thumbnails for Test & Compare (host vs no host, same palette).
+- **One-call boot**: `EP6(...)` in `animated/zeroday/ep6.js` (build theme.js = `animated/zeroday/theme_ep4.js` + `ep6.js`, as the episode snap.sh does) (EP5 + props `H.p_lock(kind: old|new|crack|ok)`, `p_paper`, `p_post`, `p_lattice`, `p_noise`, `p_qchip`, `p_browser`, `p_search`, `p_sms`, `p_update`, `p_prime`, `p_snail`, `p_shield`, `p_bankapp`).
+- **Set density check without a browser**: `node count6.js sets.js` style script (stub `window.SETS` with a fake `K`, call `ST.shapes(name)`); every new set must reach ~300 shapes before rendering. A set whose function has no `const front` line needs extras inserted before its `return`.
+- **Aired in Ep 6** (don't reuse): bank6, trader6, attic6, bus6, chalk6, hall6, tower6, quantum6, forge6, papers6, seminar6, observ6, plinth6, branch6, scam6, doors6, devdesk6, park6.
+
+### Ep 7 additions (2026-12-04): "GTA 6 Is Too Much for the PS5"
+- **Real media in topic videos** (creator: people who click GTA 6 and see none of it leave). Official press screenshots
+  as full frames (`H.real`), on drawn TVs/monitors/frames (`H.screenImg`, `H.photo`) and captured news pages in a browser
+  frame (`H.page`), each with a source chip. Never the game's audio. Look at every screenshot before using it: Ep 7 dropped
+  one with characters holding guns and one framed on a bikini close-up. Sites behind bot checks become text news cards.
+- **Sound budget is enforced in `mk.py`**: no glitch sounds, 4 s between any two SFX, 20 s between "big" ones
+  (crowd, sting, bass-drop, drumroll, heartbeat, tension, record-scratch, impact-bass). It prints what it drops; plan
+  around it (Ep 7 averaged 3-4 SFX per chapter).
+- Ep 7 props live in `_work/build/ep7.js`, which wraps `EP6` (same boot line). **Never reuse an existing `H.` name** for a
+  prop: `H.drop` (the drop-in motion) was silently replaced by a water-drop drawing and every drop-in vanished.
+  Ep 7 also replaces `H.card` with a solid label (dark ink on any colour); the old `e3card` text could vanish on light cards.
+- **`sh.cam(at, v, d, e)` only knows `io` / `in` / `out`.** A GSAP ease name there throws during seek and freezes every
+  frame after that moment, with no console error in `validate`. Snapshot the moments after each camera move.
+- Cards under a zoomed camera move: a card at y 860 with the camera at 1.5x on y 520 lands under the subtitles. Keep
+  cards in the middle band or out them before the push.
+- Sets for an episode go in `_work/build/sets7*.js`, merged into `build/sets.js` by `_work/mksets7.py` (counts shapes,
+  loop kinds, light). A wrap-style enrichment pass (`enrich7`) adds texture to sparse sets until all pass 300+/3+.
+- **Aired in Ep 7** (don't reuse as new): showroom7, bargain7, devnight7, gallery7, garagestreet7, flipdesk7, consoleHQ7, livingA7, railtown7, fanroom7, coastroad7, interchange7, busstop7, crossing7, duskpark7, artroom7, theatre7, boardwalk7, lawn7, filmlab7, stuntlot7, measure7, framewall7, awards7, diorama7, pressdesk7, frontier7, queue7, pcden7, vault7, garage7, livingB7, consoleTop7 (these live only in ep07_gta6_30fps/_work/build, not the kit).
